@@ -1,0 +1,762 @@
+﻿2026-12-02T00:53:39.2186334Z Current runner version: '2.338.2'
+2026-12-02T00:53:39.2213579Z ##[group]Runner Image Provisioner
+2026-12-02T00:53:39.2214595Z Hosted Compute Agent
+2026-12-02T00:53:39.2215291Z Version: 20261111.635
+2026-12-02T00:53:39.2216013Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-02T00:53:39.2216911Z Build Date: 2026-11-11T01:49:01Z
+2026-12-02T00:53:39.2217676Z Worker ID: {f162f343-ddc5-4877-be74-9f62e0e1eb61}
+2026-12-02T00:53:39.2218505Z Region: eastus
+2026-12-02T00:53:39.2219166Z Cloud: Azure
+2026-12-02T00:53:39.2219827Z ##[endgroup]
+2026-12-02T00:53:39.2221336Z ##[group]Operating System
+2026-12-02T00:53:39.2222203Z Ubuntu
+2026-12-02T00:53:39.2223040Z 26.04.1
+2026-12-02T00:53:39.2223673Z LTS
+2026-12-02T00:53:39.2224349Z ##[endgroup]
+2026-12-02T00:53:39.2224968Z ##[group]Runner Image
+2026-12-02T00:53:39.2225740Z Image: ubuntu-26.04
+2026-12-02T00:53:39.2226820Z Version: 20261122.9.1
+2026-12-02T00:53:39.2228282Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-02T00:53:39.2230144Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9
+2026-12-02T00:53:39.2231234Z ##[endgroup]
+2026-12-02T00:53:39.2232853Z ##[group]GITHUB_TOKEN Permissions
+2026-12-02T00:53:39.2235169Z Contents: write
+2026-12-02T00:53:39.2235872Z Metadata: read
+2026-12-02T00:53:39.2236443Z ##[endgroup]
+2026-12-02T00:53:39.2238672Z Secret source: Actions
+2026-12-02T00:53:39.2239664Z Cache mode: write
+2026-12-02T00:53:39.2240731Z Prepare workflow directory
+2026-12-02T00:53:39.2642815Z Prepare all required actions
+2026-12-02T00:53:39.2713729Z Getting action download info
+2026-12-02T00:53:39.5796035Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-02T00:53:39.6749510Z Download action repository 'actions/setup-java@v5' (SHA:b6effb05e454b25005698d916606bdc6ffcbf961)
+2026-12-02T00:53:39.8556493Z Download action repository 'gradle/actions@v6' (SHA:8da46b539cd8fe6ab27ca75128919a18d757604c)
+2026-12-02T00:53:40.3403688Z Download action repository 'actions/upload-artifact@v6' (SHA:b7c566a772e6b6bfb58ed0dc250532a479d7789f)
+2026-12-02T00:53:40.4561074Z Download action repository 'softprops/action-gh-release@v3' (SHA:88b783939ccdbabad21b9a37510aed7fad5f2e60)
+2026-12-02T00:53:40.7324982Z Complete job name: Build Android APK
+2026-12-02T00:53:40.8526628Z ##[group]Run actions/checkout@v7
+2026-12-02T00:53:40.8528113Z with:
+2026-12-02T00:53:40.8529023Z   repository: nexionly/Eyeline
+2026-12-02T00:53:40.8539029Z   token: ***
+2026-12-02T00:53:40.8539933Z   ssh-strict: true
+2026-12-02T00:53:40.8540860Z   ssh-user: git
+2026-12-02T00:53:40.8541823Z   persist-credentials: true
+2026-12-02T00:53:40.8543167Z   clean: true
+2026-12-02T00:53:40.8544081Z   sparse-checkout-cone-mode: true
+2026-12-02T00:53:40.8545146Z   fetch-depth: 1
+2026-12-02T00:53:40.8545997Z   fetch-tags: false
+2026-12-02T00:53:40.8546885Z   show-progress: true
+2026-12-02T00:53:40.8547784Z   lfs: false
+2026-12-02T00:53:40.8548615Z   submodules: false
+2026-12-02T00:53:40.8549532Z   set-safe-directory: true
+2026-12-02T00:53:40.8550544Z   allow-unsafe-pr-checkout: false
+2026-12-02T00:53:40.8551892Z env:
+2026-12-02T00:53:40.8553392Z   GRADLE_OPTS: -Djava.awt.headless=true -Xmx4g -XX:MaxMetaspaceSize=1g
+2026-12-02T00:53:40.8554844Z ##[endgroup]
+2026-12-02T00:53:41.1440198Z Syncing repository: nexionly/Eyeline
+2026-12-02T00:53:41.1443915Z ##[group]Getting Git version info
+2026-12-02T00:53:41.1446105Z Working directory is '/home/runner/work/Eyeline/Eyeline'
+2026-12-02T00:53:41.1448778Z [command]/usr/bin/git version
+2026-12-02T00:53:41.1462183Z git version 2.56.1
+2026-12-02T00:53:41.1486933Z ##[endgroup]
+2026-12-02T00:53:41.1498860Z Temporarily overriding HOME='/home/runner/work/_temp/6a982b33-db04-4198-b2cb-93b52bfc7d2d' before making global git config changes
+2026-12-02T00:53:41.1504148Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T00:53:41.1508467Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Eyeline/Eyeline
+2026-12-02T00:53:41.1578015Z Deleting the contents of '/home/runner/work/Eyeline/Eyeline'
+2026-12-02T00:53:41.1582373Z ##[group]Determining repository object format
+2026-12-02T00:53:41.1586248Z ##[endgroup]
+2026-12-02T00:53:41.1588748Z ##[group]Initializing the repository
+2026-12-02T00:53:41.1590518Z [command]/usr/bin/git init /home/runner/work/Eyeline/Eyeline
+2026-12-02T00:53:41.1706391Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-02T00:53:41.1709724Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-02T00:53:41.1713055Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-02T00:53:41.1715808Z hint: call:
+2026-12-02T00:53:41.1717481Z hint:
+2026-12-02T00:53:41.1719419Z hint: 	git config --global init.defaultBranch <name>
+2026-12-02T00:53:41.1721874Z hint:
+2026-12-02T00:53:41.1724206Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-02T00:53:41.1728174Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-02T00:53:41.1731025Z hint:
+2026-12-02T00:53:41.1733059Z hint: 	git branch -m <name>
+2026-12-02T00:53:41.1734775Z hint:
+2026-12-02T00:53:41.1737001Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-02T00:53:41.1740510Z Initialized empty Git repository in /home/runner/work/Eyeline/Eyeline/.git/
+2026-12-02T00:53:41.1745324Z [command]/usr/bin/git remote add origin https://github.com/nexionly/Eyeline
+2026-12-02T00:53:41.1823345Z ##[endgroup]
+2026-12-02T00:53:41.1826334Z ##[group]Disabling automatic garbage collection
+2026-12-02T00:53:41.1829107Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-02T00:53:41.1908075Z ##[endgroup]
+2026-12-02T00:53:41.1910470Z ##[group]Setting up auth
+2026-12-02T00:53:41.1912473Z Removing SSH command configuration
+2026-12-02T00:53:41.1915537Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T00:53:41.1965166Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T00:53:41.2472690Z Removing HTTP extra header
+2026-12-02T00:53:41.2476686Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T00:53:41.2531245Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T00:53:41.2906762Z Removing includeIf entries pointing to credentials config files
+2026-12-02T00:53:41.2912712Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T00:53:41.2957573Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T00:53:41.3271307Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-fff15ea9-9b94-46d9-9491-0d0811ab84e0.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-02T00:53:41.3320799Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/Eyeline/Eyeline/.git.path /home/runner/work/_temp/git-credentials-fff15ea9-9b94-46d9-9491-0d0811ab84e0.config
+2026-12-02T00:53:41.3360775Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/Eyeline/Eyeline/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-fff15ea9-9b94-46d9-9491-0d0811ab84e0.config
+2026-12-02T00:53:41.3398771Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-fff15ea9-9b94-46d9-9491-0d0811ab84e0.config
+2026-12-02T00:53:41.3434091Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-fff15ea9-9b94-46d9-9491-0d0811ab84e0.config
+2026-12-02T00:53:41.3465955Z ##[endgroup]
+2026-12-02T00:53:41.3467734Z ##[group]Fetching the repository
+2026-12-02T00:53:41.3473787Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +7304d329fe7bc7efdc0e059d3ef482c3398f74c4:refs/remotes/origin/main
+2026-12-02T00:53:42.1865018Z From https://github.com/nexionly/Eyeline
+2026-12-02T00:53:42.1867104Z  * [new ref]         7304d329fe7bc7efdc0e059d3ef482c3398f74c4 -> origin/main
+2026-12-02T00:53:42.1877167Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-02T00:53:42.1906361Z   origin/main
+2026-12-02T00:53:42.1915487Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-02T00:53:42.1940997Z 7304d329fe7bc7efdc0e059d3ef482c3398f74c4
+2026-12-02T00:53:42.1951230Z ##[endgroup]
+2026-12-02T00:53:42.1952326Z ##[group]Determining the checkout info
+2026-12-02T00:53:42.1953131Z ##[endgroup]
+2026-12-02T00:53:42.1955235Z [command]/usr/bin/git sparse-checkout disable
+2026-12-02T00:53:42.2011174Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-02T00:53:42.2045218Z ##[group]Checking out the ref
+2026-12-02T00:53:42.2049245Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-02T00:53:42.2380352Z Switched to a new branch 'main'
+2026-12-02T00:53:42.2384579Z branch 'main' set up to track 'origin/main'.
+2026-12-02T00:53:42.2395717Z ##[endgroup]
+2026-12-02T00:53:42.2453291Z [command]/usr/bin/git log -1 --format=%H
+2026-12-02T00:53:42.2486848Z 7304d329fe7bc7efdc0e059d3ef482c3398f74c4
+2026-12-02T00:53:42.2901259Z ##[group]Run actions/setup-java@v5
+2026-12-02T00:53:42.2901736Z with:
+2026-12-02T00:53:42.2902369Z   distribution: temurin
+2026-12-02T00:53:42.2902761Z   java-version: 21
+2026-12-02T00:53:42.2903118Z   java-package: jdk
+2026-12-02T00:53:42.2903481Z   check-latest: false
+2026-12-02T00:53:42.2904079Z   set-default: true
+2026-12-02T00:53:42.2904439Z   verify-signature: false
+2026-12-02T00:53:42.2904816Z   server-id: github
+2026-12-02T00:53:42.2905208Z   server-username: GITHUB_ACTOR
+2026-12-02T00:53:42.2905626Z   server-password: GITHUB_TOKEN
+2026-12-02T00:53:42.2906040Z   overwrite-settings: true
+2026-12-02T00:53:42.2906419Z   job-status: success
+2026-12-02T00:53:42.2909608Z   token: ***
+2026-12-02T00:53:42.2910012Z   show-download-progress: false
+2026-12-02T00:53:42.2910416Z env:
+2026-12-02T00:53:42.2911061Z   GRADLE_OPTS: -Djava.awt.headless=true -Xmx4g -XX:MaxMetaspaceSize=1g
+2026-12-02T00:53:42.2911640Z ##[endgroup]
+2026-12-02T00:53:42.4633997Z ##[group]Installed distributions
+2026-12-02T00:53:42.4701415Z Resolved Java 21.0.13+2 from tool-cache
+2026-12-02T00:53:42.4702753Z Setting Java 21.0.13+2 as the default
+2026-12-02T00:53:42.4714832Z Creating toolchains.xml for JDK version 21 from temurin
+2026-12-02T00:53:42.4800555Z Writing to /home/runner/.m2/toolchains.xml
+2026-12-02T00:53:42.4801162Z 
+2026-12-02T00:53:42.4801476Z Java configuration:
+2026-12-02T00:53:42.4802376Z   Distribution: temurin
+2026-12-02T00:53:42.4803088Z   Version: 21.0.13+2
+2026-12-02T00:53:42.4804023Z   Path: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-02T00:53:42.4804840Z 
+2026-12-02T00:53:42.4805663Z ##[endgroup]
+2026-12-02T00:53:42.4839806Z Creating settings.xml with server-id: github
+2026-12-02T00:53:42.4843291Z Writing to /home/runner/.m2/settings.xml
+2026-12-02T00:53:42.4853878Z Configured MAVEN_ARGS to include -ntp to suppress Maven transfer progress logs. Set 'show-download-progress: true' to keep the download progress output.
+2026-12-02T00:53:42.5058706Z ##[group]Run SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+2026-12-02T00:53:42.5060477Z [36;1mSDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"[0m
+2026-12-02T00:53:42.5061613Z [36;1mSDKMANAGER="${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"[0m
+2026-12-02T00:53:42.5062709Z [36;1mif [[ -x "${SDKMANAGER}" ]]; then[0m
+2026-12-02T00:53:42.5063411Z [36;1m  set +o pipefail[0m
+2026-12-02T00:53:42.5064155Z [36;1m  yes | "${SDKMANAGER}" --licenses > /dev/null 2>&1 || true[0m
+2026-12-02T00:53:42.5065313Z [36;1m  set -o pipefail[0m
+2026-12-02T00:53:42.5066066Z [36;1m  "${SDKMANAGER}" "platforms;android-36.1" > /dev/null 2>&1 || true[0m
+2026-12-02T00:53:42.5067173Z [36;1mfi[0m
+2026-12-02T00:53:42.5151582Z shell: /usr/bin/bash -e {0}
+2026-12-02T00:53:42.5152490Z env:
+2026-12-02T00:53:42.5153427Z   GRADLE_OPTS: -Djava.awt.headless=true -Xmx4g -XX:MaxMetaspaceSize=1g
+2026-12-02T00:53:42.5155100Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-02T00:53:42.5156577Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-02T00:53:42.5157735Z   MAVEN_ARGS: -ntp
+2026-12-02T00:53:42.5158272Z ##[endgroup]
+2026-12-02T00:53:49.3276390Z yes: standard output: Broken pipe
+2026-12-02T00:53:51.2015556Z ##[group]Run gradle/actions/setup-gradle@v6
+2026-12-02T00:53:51.2015913Z with:
+2026-12-02T00:53:51.2016129Z   gradle-version: 9.9.3
+2026-12-02T00:53:51.2016384Z   cache-provider: enhanced
+2026-12-02T00:53:51.2016659Z   cache-disabled: false
+2026-12-02T00:53:51.2016894Z   cache-read-only: false
+2026-12-02T00:53:51.2017136Z   cache-write-only: false
+2026-12-02T00:53:51.2017391Z   cache-overwrite-existing: false
+2026-12-02T00:53:51.2017667Z   cache-cleanup: on-success
+2026-12-02T00:53:51.2017978Z   gradle-home-cache-includes: caches
+notifications
+
+2026-12-02T00:53:51.2018311Z   add-job-summary: always
+2026-12-02T00:53:51.2018577Z   add-job-summary-as-pr-comment: never
+2026-12-02T00:53:51.2018872Z   dependency-graph: disabled
+2026-12-02T00:53:51.2019207Z   dependency-graph-report-dir: dependency-graph-reports
+2026-12-02T00:53:51.2019604Z   dependency-graph-continue-on-failure: true
+2026-12-02T00:53:51.2019914Z   build-scan-publish: false
+2026-12-02T00:53:51.2020202Z   validate-wrappers: true
+2026-12-02T00:53:51.2020457Z   allow-snapshot-wrappers: false
+2026-12-02T00:53:51.2020752Z   gradle-home-cache-strict-match: false
+2026-12-02T00:53:51.2021046Z   workflow-job-context: null
+2026-12-02T00:53:51.2023842Z   github-token: ***
+2026-12-02T00:53:51.2024075Z env:
+2026-12-02T00:53:51.2024390Z   GRADLE_OPTS: -Djava.awt.headless=true -Xmx4g -XX:MaxMetaspaceSize=1g
+2026-12-02T00:53:51.2024893Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-02T00:53:51.2025395Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-02T00:53:51.2025789Z   MAVEN_ARGS: -ntp
+2026-12-02T00:53:51.2026006Z ##[endgroup]
+2026-12-02T00:53:51.6380922Z Merged default JDK locations into /home/runner/.m2/toolchains.xml
+2026-12-02T00:53:51.6394800Z Enhanced Caching: This build is using the proprietary 'gradle-actions-caching' provider for optimized caching support. See https://github.com/gradle/actions/blob/main/DISTRIBUTION.md for terms of use and opt-out instructions.
+2026-12-02T00:53:51.7368866Z ##[group]Restore Gradle state from cache
+2026-12-02T00:53:51.8349649Z Cache hit for restore-key: gradle-home-v2|Linux-X64|build-and-release[1bb9cb45e6f5daafb16f9ffc30832986]-bbcc195e17f7f1c641092bdbc47d6140747dfff0
+2026-12-02T00:53:52.1495887Z Received 4984546 of 4984546 (100.0%), 18.4 MBs/sec
+2026-12-02T00:53:52.1496792Z Cache Size: ~5 MB (4984546 B)
+2026-12-02T00:53:52.1593981Z [command]/usr/bin/tar -xf /home/runner/work/_temp/f25c8062-0b8f-4fe5-b651-e6d3f221f770/cache.tzst -P -C /home/runner/work/Eyeline/Eyeline --use-compress-program unzstd
+2026-12-02T00:53:52.3191438Z Cache restored successfully
+2026-12-02T00:53:52.3199848Z Restored cache entry with key gradle-home-v2|Linux-X64|build-and-release[1bb9cb45e6f5daafb16f9ffc30832986]-7304d329fe7bc7efdc0e059d3ef482c3398f74c4 in 581ms
+2026-12-02T00:53:52.4135084Z Cache hit for: gradle-groovy-dsl-v2-057dd9ac931c9e5e19b427f2b55ce086
+2026-12-02T00:53:52.4171328Z Cache hit for: gradle-build-cache-v2-678fc233a85bd42b1941166bc16c6a64
+2026-12-02T00:53:52.4178400Z Cache hit for: gradle-instrumented-jars-v2-bb910fcacf708cb42c10c2b5b22b5d19
+2026-12-02T00:53:52.4182454Z Cache hit for: gradle-dependencies-v2-363d96918f0640a5ff59904d4d539247
+2026-12-02T00:53:52.4275803Z Cache hit for: gradle-generated-gradle-jars-v2-cb4b032a7d08b9bf1e84e9eacaebcc29
+2026-12-02T00:53:52.4405338Z Cache hit for: gradle-transforms-v2-1b714d95fcb2209bd7444c23da669a0c
+2026-12-02T00:53:52.4593466Z Cache hit for: gradle-kotlin-dsl-v2-839de63980d6322ba92910c42d7f117f
+2026-12-02T00:53:52.5524854Z Received 91431 of 91431 (100.0%), 0.8 MBs/sec
+2026-12-02T00:53:52.5525670Z Cache Size: ~0 MB (91431 B)
+2026-12-02T00:53:52.5704275Z Received 59850 of 59850 (100.0%), 0.5 MBs/sec
+2026-12-02T00:53:52.5705052Z Cache Size: ~0 MB (59850 B)
+2026-12-02T00:53:52.6532535Z Received 94134 of 94134 (100.0%), 0.5 MBs/sec
+2026-12-02T00:53:52.6533478Z Cache Size: ~0 MB (94134 B)
+2026-12-02T00:53:52.8044671Z [command]/usr/bin/tar -xf /home/runner/work/_temp/20b8891c-2973-4d2e-aa0c-de63695431d2/cache.tzst -P -C /home/runner/work/Eyeline/Eyeline --use-compress-program unzstd
+2026-12-02T00:53:52.8926892Z Cache restored successfully
+2026-12-02T00:53:52.9473965Z Restored cache entry with key gradle-groovy-dsl-v2-057dd9ac931c9e5e19b427f2b55ce086 in 623ms
+2026-12-02T00:53:52.9853408Z [command]/usr/bin/tar -xf /home/runner/work/_temp/e8c5bf5b-88f2-415d-b90d-8d6b5e66b9ee/cache.tzst -P -C /home/runner/work/Eyeline/Eyeline --use-compress-program unzstd
+2026-12-02T00:53:53.0687640Z Received 58093528 of 58093528 (100.0%), 89.2 MBs/sec
+2026-12-02T00:53:53.0688483Z Cache Size: ~55 MB (58093528 B)
+2026-12-02T00:53:53.1154024Z Cache restored successfully
+2026-12-02T00:53:53.1504692Z Restored cache entry with key gradle-instrumented-jars-v2-bb910fcacf708cb42c10c2b5b22b5d19 in 828ms
+2026-12-02T00:53:53.1507258Z [command]/usr/bin/tar -xf /home/runner/work/_temp/66979f73-d7bc-4647-8c2e-2aac085f8c71/cache.tzst -P -C /home/runner/work/Eyeline/Eyeline --use-compress-program unzstd
+2026-12-02T00:53:53.2566104Z Cache restored successfully
+2026-12-02T00:53:53.3034217Z Restored cache entry with key gradle-kotlin-dsl-v2-839de63980d6322ba92910c42d7f117f in 980ms
+2026-12-02T00:53:53.3836729Z [command]/usr/bin/tar -xf /home/runner/work/_temp/7e11550b-72f8-43a8-b4f5-9429074bb0b1/cache.tzst -P -C /home/runner/work/Eyeline/Eyeline --use-compress-program unzstd
+2026-12-02T00:53:53.5594636Z Received 67108864 of 573382283 (11.7%), 60.5 MBs/sec
+2026-12-02T00:53:53.5595488Z Received 58720256 of 231997274 (25.3%), 53.9 MBs/sec
+2026-12-02T00:53:53.5596369Z Received 37799097 of 41993401 (90.0%), 35.1 MBs/sec
+2026-12-02T00:53:53.6070662Z Cache restored successfully
+2026-12-02T00:53:53.6163678Z Restored cache entry with key gradle-build-cache-v2-678fc233a85bd42b1941166bc16c6a64 in 1291ms
+2026-12-02T00:53:53.6415671Z Received 41993401 of 41993401 (100.0%), 36.0 MBs/sec
+2026-12-02T00:53:53.6417561Z Cache Size: ~40 MB (41993401 B)
+2026-12-02T00:53:53.9062946Z [command]/usr/bin/tar -xf /home/runner/work/_temp/3ed28c45-829d-4277-941c-63260180ad69/cache.tzst -P -C /home/runner/work/Eyeline/Eyeline --use-compress-program unzstd
+2026-12-02T00:53:54.4057110Z Cache restored successfully
+2026-12-02T00:53:54.4123463Z Restored cache entry with key gradle-generated-gradle-jars-v2-cb4b032a7d08b9bf1e84e9eacaebcc29 in 2089ms
+2026-12-02T00:53:54.5577674Z Received 239075328 of 573382283 (41.7%), 110.8 MBs/sec
+2026-12-02T00:53:54.5578261Z Received 227802970 of 231997274 (98.2%), 106.6 MBs/sec
+2026-12-02T00:53:54.6298708Z Received 231997274 of 231997274 (100.0%), 104.9 MBs/sec
+2026-12-02T00:53:54.6300212Z Cache Size: ~221 MB (231997274 B)
+2026-12-02T00:53:54.6410995Z [command]/usr/bin/tar -xf /home/runner/work/_temp/ab6c003c-1d69-44d9-9dcc-e8d1e7f0c835/cache.tzst -P -C /home/runner/work/Eyeline/Eyeline --use-compress-program unzstd
+2026-12-02T00:53:55.5604999Z Received 411041792 of 573382283 (71.7%), 128.1 MBs/sec
+2026-12-02T00:53:56.4583515Z Received 573382283 of 573382283 (100.0%), 138.3 MBs/sec
+2026-12-02T00:53:56.4584865Z Cache Size: ~547 MB (573382283 B)
+2026-12-02T00:53:56.4753295Z [command]/usr/bin/tar -xf /home/runner/work/_temp/8cf999ed-49f2-44c0-bc53-9c6d47a9c185/cache.tzst -P -C /home/runner/work/Eyeline/Eyeline --use-compress-program unzstd
+2026-12-02T00:53:57.4900453Z Cache restored successfully
+2026-12-02T00:53:57.5568206Z Restored cache entry with key gradle-transforms-v2-1b714d95fcb2209bd7444c23da669a0c in 5233ms
+2026-12-02T00:53:58.0047643Z Cache restored successfully
+2026-12-02T00:53:58.0319168Z Restored cache entry with key gradle-dependencies-v2-363d96918f0640a5ff59904d4d539247 in 5710ms
+2026-12-02T00:53:58.0448504Z ##[endgroup]
+2026-12-02T00:53:58.0525281Z ##[group]All Gradle Wrapper jars are valid
+2026-12-02T00:53:58.0525942Z 
+2026-12-02T00:53:58.0527175Z ##[endgroup]
+2026-12-02T00:53:58.1433800Z ##[group]Provision Gradle 9.9.3
+2026-12-02T00:54:01.0106269Z Gradle distribution 9.9.3 not found in cache. Will download.
+2026-12-02T00:54:01.8886477Z Downloaded https://services.gradle.org/distributions/gradle-9.9.3-bin.zip to /home/runner/work/_temp/.gradle-actions/gradle-installations/downloads/gradle-9.9.3-bin.zip (size 134970743)
+2026-12-02T00:54:01.9156240Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/Eyeline/Eyeline --files-from manifest.txt --use-compress-program zstdmt
+2026-12-02T00:54:03.2043540Z Sent 688855 of 134906583 (0.5%), 0.7 MBs/sec
+2026-12-02T00:54:04.1656149Z Sent 134906583 of 134906583 (100.0%), 65.6 MBs/sec
+2026-12-02T00:54:04.3100402Z [command]/usr/bin/unzip -o -q /home/runner/work/_temp/.gradle-actions/gradle-installations/downloads/gradle-9.9.3-bin.zip
+2026-12-02T00:54:05.3266910Z Extracted Gradle 9.9.3 to /home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-9.9.3
+2026-12-02T00:54:05.3268932Z Provisioned Gradle executable /home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-9.9.3/bin/gradle
+2026-12-02T00:54:05.3270747Z ##[endgroup]
+2026-12-02T00:54:05.3566051Z ##[group]Run if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+2026-12-02T00:54:05.3566678Z [36;1mif [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then[0m
+2026-12-02T00:54:05.3567149Z [36;1m  TAG="${GITHUB_REF_NAME}"[0m
+2026-12-02T00:54:05.3567547Z [36;1melif [[ -n "" ]]; then[0m
+2026-12-02T00:54:05.3567925Z [36;1m  TAG=""[0m
+2026-12-02T00:54:05.3568252Z [36;1melse[0m
+2026-12-02T00:54:05.3568594Z [36;1m  TAG="v-dev-${GITHUB_RUN_NUMBER}"[0m
+2026-12-02T00:54:05.3569003Z [36;1mfi[0m
+2026-12-02T00:54:05.3569337Z [36;1mecho "tag=${TAG}" >> "$GITHUB_OUTPUT"[0m
+2026-12-02T00:54:05.3569760Z [36;1m[0m
+2026-12-02T00:54:05.3570114Z [36;1mif [[ "${HAS_RELEASE_KEYSTORE}" == "true" ]]; then[0m
+2026-12-02T00:54:05.3570655Z [36;1m  echo "build_type=release" >> "$GITHUB_OUTPUT"[0m
+2026-12-02T00:54:05.3571092Z [36;1melse[0m
+2026-12-02T00:54:05.3571473Z [36;1m  echo "build_type=debug" >> "$GITHUB_OUTPUT"[0m
+2026-12-02T00:54:05.3571877Z [36;1mfi[0m
+2026-12-02T00:54:05.3606572Z shell: /usr/bin/bash -e {0}
+2026-12-02T00:54:05.3606980Z env:
+2026-12-02T00:54:05.3607459Z   GRADLE_OPTS: -Djava.awt.headless=true -Xmx4g -XX:MaxMetaspaceSize=1g
+2026-12-02T00:54:05.3608196Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-02T00:54:05.3608933Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-02T00:54:05.3609533Z   MAVEN_ARGS: -ntp
+2026-12-02T00:54:05.3609922Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-02T00:54:05.3610489Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-02T00:54:05.3610955Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-02T00:54:05.3611630Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-02T00:54:05.3612527Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-02T00:54:05.3613037Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-02T00:54:05.3613486Z   HAS_RELEASE_KEYSTORE: false
+2026-12-02T00:54:05.3613877Z ##[endgroup]
+2026-12-02T00:54:05.3732700Z ##[group]Run if [[ -f "debug.keystore.base64" ]]; then
+2026-12-02T00:54:05.3733315Z [36;1mif [[ -f "debug.keystore.base64" ]]; then[0m
+2026-12-02T00:54:05.3733856Z [36;1m  base64 -di debug.keystore.base64 > debug.keystore[0m
+2026-12-02T00:54:05.3734373Z [36;1melif [[ ! -f "debug.keystore" ]]; then[0m
+2026-12-02T00:54:05.3735029Z [36;1m  keytool -genkeypair -v \[0m
+2026-12-02T00:54:05.3735475Z [36;1m    -keystore debug.keystore \[0m
+2026-12-02T00:54:05.3735902Z [36;1m    -storepass android \[0m
+2026-12-02T00:54:05.3736304Z [36;1m    -alias androiddebugkey \[0m
+2026-12-02T00:54:05.3736719Z [36;1m    -keypass android \[0m
+2026-12-02T00:54:05.3737095Z [36;1m    -keyalg RSA \[0m
+2026-12-02T00:54:05.3737464Z [36;1m    -keysize 2048 \[0m
+2026-12-02T00:54:05.3737828Z [36;1m    -validity 10000 \[0m
+2026-12-02T00:54:05.3738244Z [36;1m    -dname "CN=Android Debug,O=Android,C=US"[0m
+2026-12-02T00:54:05.3738680Z [36;1mfi[0m
+2026-12-02T00:54:05.3739035Z [36;1mif [[ "debug" == "release" ]]; then[0m
+2026-12-02T00:54:05.3739680Z [36;1m  printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 -di > "${RUNNER_TEMP}/upload-key.jks"[0m
+2026-12-02T00:54:05.3740458Z [36;1m  echo "KEYSTORE_PATH=${RUNNER_TEMP}/upload-key.jks" >> "$GITHUB_ENV"[0m
+2026-12-02T00:54:05.3740991Z [36;1mfi[0m
+2026-12-02T00:54:05.3773567Z shell: /usr/bin/bash -e {0}
+2026-12-02T00:54:05.3773974Z env:
+2026-12-02T00:54:05.3774455Z   GRADLE_OPTS: -Djava.awt.headless=true -Xmx4g -XX:MaxMetaspaceSize=1g
+2026-12-02T00:54:05.3775202Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-02T00:54:05.3775942Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-02T00:54:05.3776545Z   MAVEN_ARGS: -ntp
+2026-12-02T00:54:05.3777024Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-02T00:54:05.3777524Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-02T00:54:05.3777999Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-02T00:54:05.3778694Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-02T00:54:05.3779419Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-02T00:54:05.3779926Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-02T00:54:05.3780377Z   RELEASE_KEYSTORE_BASE64: 
+2026-12-02T00:54:05.3780762Z ##[endgroup]
+2026-12-02T00:54:06.0903716Z Generating 2,048 bit RSA key pair and self-signed certificate (SHA384withRSA) with a validity of 10,000 days
+2026-12-02T00:54:06.0933113Z 	for: CN=Android Debug, O=Android, C=US
+2026-12-02T00:54:06.1926054Z [Storing debug.keystore]
+2026-12-02T00:54:06.3085322Z ##[group]Run gradle :app:testDebugUnitTest --tests "com.example.ExampleUnitTest" --no-daemon --stacktrace
+2026-12-02T00:54:06.3086594Z [36;1mgradle :app:testDebugUnitTest --tests "com.example.ExampleUnitTest" --no-daemon --stacktrace[0m
+2026-12-02T00:54:06.3121806Z shell: /usr/bin/bash -e {0}
+2026-12-02T00:54:06.3122512Z env:
+2026-12-02T00:54:06.3123057Z   GRADLE_OPTS: -Djava.awt.headless=true -Xmx4g -XX:MaxMetaspaceSize=1g
+2026-12-02T00:54:06.3123891Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-02T00:54:06.3124730Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-02T00:54:06.3125394Z   MAVEN_ARGS: -ntp
+2026-12-02T00:54:06.3125831Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-02T00:54:06.3126376Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-02T00:54:06.3126882Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-02T00:54:06.3127656Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-02T00:54:06.3128444Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-02T00:54:06.3128993Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-02T00:54:06.3129463Z ##[endgroup]
+2026-12-02T00:54:06.9447312Z 
+2026-12-02T00:54:06.9448999Z Welcome to Gradle 9.9.3!
+2026-12-02T00:54:06.9450068Z 
+2026-12-02T00:54:06.9451057Z Here are the highlights of this release:
+2026-12-02T00:54:06.9453223Z  - Performance improvements for Kotlin DSL compilation
+2026-12-02T00:54:06.9455142Z  - Test filtering for non-method JUnit Platform tests
+2026-12-02T00:54:06.9456705Z  - Wrapper settings preserved on upgrade
+2026-12-02T00:54:06.9458074Z  - Predefined groups in the Problems API
+2026-12-02T00:54:06.9459167Z 
+2026-12-02T00:54:06.9460369Z For more details see https://docs.gradle.org/9.9.3/release-notes.html
+2026-12-02T00:54:06.9461773Z 
+2026-12-02T00:54:07.1453975Z To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+2026-12-02T00:54:08.4454061Z Daemon will be stopped at the end of the build 
+2026-12-02T00:54:10.9445142Z Calculating task graph as no cached configuration is available for tasks: :app:testDebugUnitTest --tests com.example.ExampleUnitTest
+2026-12-02T00:54:58.7465742Z > Task :app:generateDebugAssets UP-TO-DATE
+2026-12-02T00:54:58.7475548Z > Task :app:preBuild UP-TO-DATE
+2026-12-02T00:54:58.7476821Z > Task :app:preDebugBuild UP-TO-DATE
+2026-12-02T00:54:58.7478004Z > Task :app:preDebugUnitTestBuild UP-TO-DATE
+2026-12-02T00:54:58.8459429Z 
+2026-12-02T00:54:58.8473494Z > Task :app:processDebugGoogleServices
+2026-12-02T00:54:58.8507544Z File google-services.json is missing.
+2026-12-02T00:54:58.8537141Z The Google Services Plugin cannot function without it.
+2026-12-02T00:54:58.8569544Z Searched locations: /home/runner/work/Eyeline/Eyeline/app/src/debug/google-services.json, /home/runner/work/Eyeline/Eyeline/app/src/debug/google-services.json, /home/runner/work/Eyeline/Eyeline/app/src/google-services.json, /home/runner/work/Eyeline/Eyeline/app/src/debug/google-services.json, /home/runner/work/Eyeline/Eyeline/app/src/Debug/google-services.json, /home/runner/work/Eyeline/Eyeline/app/google-services.json
+2026-12-02T00:54:58.8612862Z 
+2026-12-02T00:54:58.8613531Z > Task :app:generateDebugResources
+2026-12-02T00:54:58.8643082Z > Task :app:generateDebugBuildConfig
+2026-12-02T00:54:59.1456749Z > Task :app:packageDebugResources
+2026-12-02T00:55:04.5453226Z > Task :app:javaPreCompileDebug
+2026-12-02T00:55:04.5454198Z > Task :app:mapDebugSourceSetPaths
+2026-12-02T00:55:04.6441708Z > Task :app:processDebugNavigationResources
+2026-12-02T00:55:04.6443677Z > Task :app:checkDebugAarMetadata
+2026-12-02T00:55:04.7442784Z > Task :app:compileDebugNavigationResources
+2026-12-02T00:55:04.7445114Z > Task :app:createDebugCompatibleScreenManifests
+2026-12-02T00:55:04.7446411Z > Task :app:extractDeepLinksDebug
+2026-12-02T00:55:06.1481087Z > Task :app:processDebugMainManifest
+2026-12-02T00:55:06.3441770Z > Task :app:processDebugManifest
+2026-12-02T00:55:06.4463495Z > Task :app:parseDebugLocalResources
+2026-12-02T00:55:06.4507077Z > Task :app:processDebugManifestForPackage
+2026-12-02T00:55:08.5473902Z > Task :app:generateDebugRFile
+2026-12-02T00:55:09.5474553Z > Task :app:javaPreCompileDebugUnitTest
+2026-12-02T00:55:09.6469578Z > Task :app:mergeDebugAssets
+2026-12-02T00:55:09.9451795Z > Task :app:processDebugUnitTestManifest
+2026-12-02T00:55:10.2463431Z > Task :app:mergeDebugResources
+2026-12-02T00:55:12.6446553Z > Task :app:processDebugResources
+2026-12-02T00:55:12.6448000Z > Task :app:packageDebugUnitTestForUnitTest
+2026-12-02T00:55:12.6449494Z > Task :app:generateDebugUnitTestConfig
+2026-12-02T00:55:17.9442332Z > Task :app:kspDebugKotlin
+2026-12-02T00:55:47.9453662Z > Task :app:compileDebugKotlin
+2026-12-02T00:55:52.1444777Z w: file:///home/runner/work/Eyeline/Eyeline/app/src/main/java/com/example/capture/VideoCutRenderer.kt:67:28 'constructor(p0: (Mutable)List<EditedMediaItem>): EditedMediaItemSequence' is deprecated. Deprecated in Java.
+2026-12-02T00:55:52.1447181Z w: file:///home/runner/work/Eyeline/Eyeline/app/src/main/java/com/example/ui/components/QuickAdjustDrawer.kt:234:49 'val Icons.Rounded.VolumeDown: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.VolumeDown.
+2026-12-02T00:55:52.1449213Z w: file:///home/runner/work/Eyeline/Eyeline/app/src/main/java/com/example/ui/screens/ScriptEditorScreen.kt:283:61 'val Icons.Rounded.ShortText: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ShortText.
+2026-12-02T00:55:53.3439642Z 
+2026-12-02T00:55:53.3473435Z > Task :app:processDebugJavaRes
+2026-12-02T00:56:02.3453267Z > Task :app:compileDebugJavaWithJavac
+2026-12-02T00:56:02.4454846Z > Task :app:bundleDebugClassesToCompileJar
+2026-12-02T00:56:02.4456348Z > Task :app:bundleDebugClassesToRuntimeJar
+2026-12-02T00:56:04.8504365Z > Task :app:kspDebugUnitTestKotlin
+2026-12-02T00:56:06.9446954Z > Task :app:compileDebugUnitTestKotlin
+2026-12-02T00:56:06.9478094Z > Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+2026-12-02T00:56:06.9490341Z > Task :app:processDebugUnitTestJavaRes
+2026-12-02T00:56:15.9444143Z > Task :app:testDebugUnitTest
+2026-12-02T00:56:15.9473101Z gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1796172853831.json
+2026-12-02T00:56:16.0383169Z 
+2026-12-02T00:56:16.0393711Z [Incubating] Problems report is available at: file:///home/runner/work/Eyeline/Eyeline/build/reports/problems/problems-report.html
+2026-12-02T00:56:16.0412481Z 
+2026-12-02T00:56:16.0423515Z Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+2026-12-02T00:56:16.0462202Z 
+2026-12-02T00:56:16.0493733Z You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+2026-12-02T00:56:16.0495607Z 
+2026-12-02T00:56:16.0497492Z For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+2026-12-02T00:56:16.0499340Z 
+2026-12-02T00:56:16.0499850Z BUILD SUCCESSFUL in 2m 9s
+2026-12-02T00:56:16.0500767Z 33 actionable tasks: 33 executed
+2026-12-02T00:56:16.0501702Z Configuration cache entry stored.
+2026-12-02T00:56:16.3708935Z ##[group]Run gradle :app:assembleDebug --no-daemon --stacktrace
+2026-12-02T00:56:16.3709612Z [36;1mgradle :app:assembleDebug --no-daemon --stacktrace[0m
+2026-12-02T00:56:16.3710121Z [36;1mmkdir -p release_out[0m
+2026-12-02T00:56:16.3710704Z [36;1mcp app/build/outputs/apk/debug/app-debug.apk "release_out/Eyeline-v-dev-7.apk"[0m
+2026-12-02T00:56:16.3744675Z shell: /usr/bin/bash -e {0}
+2026-12-02T00:56:16.3745092Z env:
+2026-12-02T00:56:16.3745573Z   GRADLE_OPTS: -Djava.awt.headless=true -Xmx4g -XX:MaxMetaspaceSize=1g
+2026-12-02T00:56:16.3746300Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-02T00:56:16.3747028Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-02T00:56:16.3747613Z   MAVEN_ARGS: -ntp
+2026-12-02T00:56:16.3747998Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-02T00:56:16.3748477Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-02T00:56:16.3748963Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-02T00:56:16.3749660Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-02T00:56:16.3750452Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-02T00:56:16.3750998Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-02T00:56:16.3751461Z ##[endgroup]
+2026-12-02T00:56:17.0588599Z To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+2026-12-02T00:56:18.1583823Z Daemon will be stopped at the end of the build 
+2026-12-02T00:56:19.8581229Z Calculating task graph as no cached configuration is available for tasks: :app:assembleDebug
+2026-12-02T00:56:29.2639409Z > Task :app:preBuild UP-TO-DATE
+2026-12-02T00:56:29.2640633Z > Task :app:preDebugBuild UP-TO-DATE
+2026-12-02T00:56:29.2641728Z > Task :app:generateDebugAssets UP-TO-DATE
+2026-12-02T00:56:29.2643057Z > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+2026-12-02T00:56:29.2644093Z > Task :app:generateDebugResources UP-TO-DATE
+2026-12-02T00:56:29.2645073Z > Task :app:processDebugGoogleServices UP-TO-DATE
+2026-12-02T00:56:29.2646053Z > Task :app:generateDebugBuildConfig UP-TO-DATE
+2026-12-02T00:56:29.3581446Z > Task :app:javaPreCompileDebug UP-TO-DATE
+2026-12-02T00:56:29.3583041Z > Task :app:packageDebugResources UP-TO-DATE
+2026-12-02T00:56:29.8608413Z > Task :app:kspDebugKotlin UP-TO-DATE
+2026-12-02T00:56:29.9586804Z > Task :app:desugarDebugFileDependencies
+2026-12-02T00:56:30.2633264Z > Task :app:checkDebugAarMetadata UP-TO-DATE
+2026-12-02T00:56:30.2678052Z > Task :app:mergeDebugAssets UP-TO-DATE
+2026-12-02T00:56:30.2694201Z > Task :app:processDebugNavigationResources UP-TO-DATE
+2026-12-02T00:56:30.2712782Z > Task :app:mapDebugSourceSetPaths UP-TO-DATE
+2026-12-02T00:56:30.2742460Z > Task :app:parseDebugLocalResources UP-TO-DATE
+2026-12-02T00:56:30.2763237Z > Task :app:compileDebugNavigationResources UP-TO-DATE
+2026-12-02T00:56:30.2782629Z > Task :app:generateDebugRFile UP-TO-DATE
+2026-12-02T00:56:30.7621238Z > Task :app:mergeDebugResources UP-TO-DATE
+2026-12-02T00:56:30.7652964Z > Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+2026-12-02T00:56:30.7664125Z > Task :app:extractDeepLinksDebug UP-TO-DATE
+2026-12-02T00:56:30.8613404Z > Task :app:compileDebugKotlin UP-TO-DATE
+2026-12-02T00:56:30.8641290Z > Task :app:compileDebugJavaWithJavac UP-TO-DATE
+2026-12-02T00:56:30.8653152Z > Task :app:processDebugJavaRes UP-TO-DATE
+2026-12-02T00:56:31.2593351Z > Task :app:processDebugMainManifest UP-TO-DATE
+2026-12-02T00:56:31.3605851Z > Task :app:processDebugManifest UP-TO-DATE
+2026-12-02T00:56:31.3633159Z > Task :app:processDebugManifestForPackage UP-TO-DATE
+2026-12-02T00:56:31.5594025Z > Task :app:compressDebugAssets
+2026-12-02T00:56:31.6595696Z > Task :app:checkDebugDuplicateClasses
+2026-12-02T00:56:31.7602560Z > Task :app:processDebugResources UP-TO-DATE
+2026-12-02T00:56:33.7613276Z > Task :app:mergeDebugJavaResource
+2026-12-02T00:57:01.5624456Z > Task :app:mergeDebugJniLibFolders
+2026-12-02T00:57:01.6593413Z > Task :app:mergeExtDexDebug
+2026-12-02T00:57:01.7590572Z > Task :app:mergeLibDexDebug
+2026-12-02T00:57:03.7623921Z > Task :app:dexBuilderDebug
+2026-12-02T00:57:34.3579966Z > Task :app:mergeDebugNativeLibs
+2026-12-02T00:57:34.4633369Z > Task :app:validateSigningDebug
+2026-12-02T00:57:34.4692999Z > Task :app:writeDebugAppMetadata
+2026-12-02T00:57:34.4742922Z > Task :app:writeDebugSigningConfigVersions
+2026-12-02T00:57:34.5623025Z 
+2026-12-02T00:57:34.5653352Z > Task :app:stripDebugDebugSymbols
+2026-12-02T00:57:34.5673907Z Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so, libimage_processing_util_jni.so, libsurface_util_jni.so. Run with --info option to learn more.
+2026-12-02T00:57:36.6583069Z 
+2026-12-02T00:57:36.6613161Z > Task :app:mergeProjectDexDebug
+2026-12-02T00:58:13.3631718Z > Task :app:packageDebug
+2026-12-02T00:58:13.3632953Z > Task :app:assembleDebug
+2026-12-02T00:58:13.3634227Z > Task :app:createDebugApkListingFileRedirect
+2026-12-02T00:58:13.3635751Z gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1796172980692.json
+2026-12-02T00:58:13.4472955Z 
+2026-12-02T00:58:13.4513805Z [Incubating] Problems report is available at: file:///home/runner/work/Eyeline/Eyeline/build/reports/problems/problems-report.html
+2026-12-02T00:58:13.4515229Z 
+2026-12-02T00:58:13.4543128Z Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+2026-12-02T00:58:13.4572404Z 
+2026-12-02T00:58:13.4573505Z You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+2026-12-02T00:58:13.4592547Z 
+2026-12-02T00:58:13.4593902Z For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+2026-12-02T00:58:13.4595349Z 
+2026-12-02T00:58:13.4595811Z BUILD SUCCESSFUL in 1m 56s
+2026-12-02T00:58:13.4596687Z 39 actionable tasks: 16 executed, 23 up-to-date
+2026-12-02T00:58:13.4597694Z Configuration cache entry stored.
+2026-12-02T00:58:13.7998302Z ##[group]Run actions/upload-artifact@v6
+2026-12-02T00:58:13.7998733Z with:
+2026-12-02T00:58:13.7999042Z   name: Eyeline-v-dev-7-apk
+2026-12-02T00:58:13.7999413Z   path: release_out/*.apk
+2026-12-02T00:58:13.7999977Z   if-no-files-found: warn
+2026-12-02T00:58:13.8000324Z   compression-level: 6
+2026-12-02T00:58:13.8000665Z   overwrite: false
+2026-12-02T00:58:13.8000990Z   include-hidden-files: false
+2026-12-02T00:58:13.8001348Z env:
+2026-12-02T00:58:13.8001772Z   GRADLE_OPTS: -Djava.awt.headless=true -Xmx4g -XX:MaxMetaspaceSize=1g
+2026-12-02T00:58:13.8002678Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-02T00:58:13.8003364Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-02T00:58:13.8003908Z   MAVEN_ARGS: -ntp
+2026-12-02T00:58:13.8004271Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-02T00:58:13.8004697Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-02T00:58:13.8005149Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-02T00:58:13.8005729Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-02T00:58:13.8006357Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-02T00:58:13.8006797Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-02T00:58:13.8007168Z ##[endgroup]
+2026-12-02T00:58:13.9791318Z With the provided path, there will be 1 file uploaded
+2026-12-02T00:58:13.9793286Z Artifact name is valid!
+2026-12-02T00:58:13.9794254Z Root directory input is valid!
+2026-12-02T00:58:14.1583459Z Beginning upload of artifact content to blob storage
+2026-12-02T00:58:14.6821119Z Uploaded bytes 8388608
+2026-12-02T00:58:14.8804748Z Uploaded bytes 16777216
+2026-12-02T00:58:15.1269417Z Uploaded bytes 23733821
+2026-12-02T00:58:15.1432693Z Finished uploading artifact content to blob storage!
+2026-12-02T00:58:15.1435675Z SHA256 digest of uploaded artifact zip is 095237fc10e6120e843b9473b3d606f19039caa2e19ae9b8deefa13fd1c2d0ab
+2026-12-02T00:58:15.1438263Z Finalizing artifact upload
+2026-12-02T00:58:15.4932423Z Artifact Eyeline-v-dev-7-apk.zip successfully finalized. Artifact ID 15557879723
+2026-12-02T00:58:15.4934340Z Artifact Eyeline-v-dev-7-apk has been successfully uploaded! Final size is 23733821 bytes. Artifact ID is 15557879723
+2026-12-02T00:58:15.4938006Z Artifact download URL: https://github.com/nexionly/Eyeline/actions/runs/46782718527/artifacts/15557879723
+2026-12-02T00:58:15.5277347Z Post job cleanup.
+2026-12-02T00:58:15.8599685Z In post-action step
+2026-12-02T00:58:15.8611375Z Enhanced Caching: This build is using the proprietary 'gradle-actions-caching' provider for optimized caching support. See https://github.com/gradle/actions/blob/main/DISTRIBUTION.md for terms of use and opt-out instructions.
+2026-12-02T00:58:15.9435277Z ##[group]Stopping Gradle daemons
+2026-12-02T00:58:15.9436980Z Stopping Gradle daemons for /home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-9.9.3
+2026-12-02T00:58:15.9458199Z [command]/home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-9.9.3/bin/gradle --stop
+2026-12-02T00:58:16.6465618Z No Gradle daemons are running.
+2026-12-02T00:58:16.6584081Z ##[endgroup]
+2026-12-02T00:58:16.6585627Z ##[group]Performing cache cleanup
+2026-12-02T00:58:21.4663011Z Removed 2738 files excluded from the cache (e.g. locks)
+2026-12-02T00:58:21.4663718Z Removing Gradle User Home content that was not used during the build
+2026-12-02T00:58:22.0675772Z Removed 785 inactive cross-version entries
+2026-12-02T00:58:23.0070722Z Removed 2 inactive version-scoped entries
+2026-12-02T00:58:23.0071361Z Active Gradle versions: 9.3.1, 9.9.3
+2026-12-02T00:58:23.0083363Z ##[endgroup]
+2026-12-02T00:58:23.0084038Z ##[group]Caching Gradle state
+2026-12-02T00:58:23.2566466Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/Eyeline/Eyeline --files-from manifest.txt --use-compress-program zstdmt
+2026-12-02T00:58:23.4348381Z Sent 64742 of 64742 (100.0%), 0.9 MBs/sec
+2026-12-02T00:58:23.4866731Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/Eyeline/Eyeline --files-from manifest.txt --use-compress-program zstdmt
+2026-12-02T00:58:23.5081342Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/Eyeline/Eyeline --files-from manifest.txt --use-compress-program zstdmt
+2026-12-02T00:58:23.5291475Z Saved cache entry with key gradle-instrumented-jars-v2-c703f1a737bf35e3fdd09418f19cabaf from /home/runner/.gradle/caches/jars-*/*/ in 305ms
+2026-12-02T00:58:23.6465533Z Sent 102340 of 102340 (100.0%), 2.2 MBs/sec
+2026-12-02T00:58:23.6823035Z Sent 160789 of 160789 (100.0%), 2.3 MBs/sec
+2026-12-02T00:58:23.7059017Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/Eyeline/Eyeline --files-from manifest.txt --use-compress-program zstdmt
+2026-12-02T00:58:23.7321580Z Saved cache entry with key gradle-groovy-dsl-v2-44f15394133f3e6346fc0205906c57c6 from /home/runner/.gradle/caches/*/groovy-dsl/*/ in 275ms
+2026-12-02T00:58:23.7709819Z Saved cache entry with key gradle-kotlin-dsl-v2-c2c0b7752ee9fb6e634908a4a519887e from /home/runner/.gradle/caches/*/kotlin-dsl/accessors/*/,/home/runner/.gradle/caches/*/kotlin-dsl/scripts/*/ in 348ms
+2026-12-02T00:58:23.8748078Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/Eyeline/Eyeline --files-from manifest.txt --use-compress-program zstdmt
+2026-12-02T00:58:25.0844411Z Sent 82378752 of 111595248 (73.8%), 78.6 MBs/sec
+2026-12-02T00:58:26.0021359Z Sent 111595248 of 111595248 (100.0%), 55.5 MBs/sec
+2026-12-02T00:58:26.1108367Z Saved cache entry with key gradle-build-cache-v2-b188bc391f26dbe7a85206941e4cf740 from /home/runner/.gradle/caches/build-cache-*/* in 2722ms
+2026-12-02T00:58:26.5068963Z Sent 0 of 603300337 (0.0%), 0.0 MBs/sec
+2026-12-02T00:58:27.5064284Z Sent 536870912 of 603300337 (89.0%), 256.0 MBs/sec
+2026-12-02T00:58:28.0533956Z Sent 603300337 of 603300337 (100.0%), 225.9 MBs/sec
+2026-12-02T00:58:28.3503283Z Saved cache entry with key gradle-dependencies-v2-14619b106a619913367c4fc45236e6a1 from /home/runner/.gradle/caches/modules-*/files-*/*/*/*/*/ in 4989ms
+2026-12-02T00:58:28.3505522Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/Eyeline/Eyeline --files-from manifest.txt --use-compress-program zstdmt
+2026-12-02T00:58:33.4068633Z Sent 0 of 464185124 (0.0%), 0.0 MBs/sec
+2026-12-02T00:58:33.9808667Z Sent 464185124 of 464185124 (100.0%), 281.4 MBs/sec
+2026-12-02T00:58:34.1081809Z Saved cache entry with key gradle-transforms-v2-7c8dbdc3f15c3aea0ff5b115a94aaf98 from /home/runner/.gradle/caches/transforms-4/*/,/home/runner/.gradle/caches/*/transforms/*/ in 7328ms
+2026-12-02T00:58:36.5197369Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/Eyeline/Eyeline --files-from manifest.txt --use-compress-program zstdmt
+2026-12-02T00:58:37.0924186Z Sent 12053323 of 12053323 (100.0%), 40.6 MBs/sec
+2026-12-02T00:58:37.1750028Z Saved cache entry with key gradle-home-v2|Linux-X64|build-and-release[1bb9cb45e6f5daafb16f9ffc30832986]-7304d329fe7bc7efdc0e059d3ef482c3398f74c4 from /home/runner/.gradle/caches,/home/runner/.gradle/notifications,/home/runner/.gradle/.setup-gradle in 675ms
+2026-12-02T00:58:37.1753229Z ##[endgroup]
+2026-12-02T00:58:37.1759123Z ##[group]Generating Job Summary
+2026-12-02T00:58:37.1768589Z 
+2026-12-02T00:58:37.1768604Z 
+2026-12-02T00:58:37.1769015Z <table>
+2026-12-02T00:58:37.1769944Z     <tr>
+2026-12-02T00:58:37.1770831Z         <th>Gradle Root Project</th>
+2026-12-02T00:58:37.1771560Z         <th>Requested Tasks</th>
+2026-12-02T00:58:37.1772452Z         <th>Gradle Version</th>
+2026-12-02T00:58:37.1773121Z         <th>Build Outcome</th>
+2026-12-02T00:58:37.1774027Z         <th>Build&nbsp;Scan®</th>
+2026-12-02T00:58:37.1774677Z     </tr>
+2026-12-02T00:58:37.1775178Z     <tr>
+2026-12-02T00:58:37.1775753Z         <td>Eyeline</td>
+2026-12-02T00:58:37.1776759Z         <td>:app:testDebugUnitTest --tests com.example.ExampleUnitTest</td>
+2026-12-02T00:58:37.1777713Z         <td align='center'>9.9.3</td>
+2026-12-02T00:58:37.1778465Z         <td align='center'>:white_check_mark:</td>
+2026-12-02T00:58:37.1780508Z         <td><a href="https://scans.gradle.com" rel="nofollow" target="_blank"><img src="https://img.shields.io/badge/Not%20published-lightgrey" alt="Build Scan not published" /></a></td>
+2026-12-02T00:58:37.1782872Z     </tr>
+2026-12-02T00:58:37.1783404Z     <tr>
+2026-12-02T00:58:37.1783905Z         <td>Eyeline</td>
+2026-12-02T00:58:37.1784363Z         <td>:app:assembleDebug</td>
+2026-12-02T00:58:37.1784874Z         <td align='center'>9.9.3</td>
+2026-12-02T00:58:37.1785410Z         <td align='center'>:white_check_mark:</td>
+2026-12-02T00:58:37.1786743Z         <td><a href="https://scans.gradle.com" rel="nofollow" target="_blank"><img src="https://img.shields.io/badge/Not%20published-lightgrey" alt="Build Scan not published" /></a></td>
+2026-12-02T00:58:37.1788003Z     </tr>
+2026-12-02T00:58:37.1788374Z </table>
+2026-12-02T00:58:37.1788573Z 
+2026-12-02T00:58:37.1788757Z ============================
+2026-12-02T00:58:37.1789419Z <h4>Gradle State Caching - ⚡ Enhanced</h4>
+2026-12-02T00:58:37.1789910Z 
+2026-12-02T00:58:37.1792534Z **[Enhanced Caching](https://github.com/gradle/actions/blob/main/docs/setup-gradle.md#enhanced-caching)** uses the proprietary `gradle-actions-caching` provider. See [DISTRIBUTION.md](https://github.com/gradle/actions/blob/main/DISTRIBUTION.md) for terms of use and opt-out instructions.
+2026-12-02T00:58:37.1794248Z 
+2026-12-02T00:58:37.1794435Z <details>
+2026-12-02T00:58:37.1795383Z <summary>Entries: 8 restored (869Mb), 7 saved (1136Mb) - Expand for more details</summary>
+2026-12-02T00:58:37.1796086Z 
+2026-12-02T00:58:37.1797631Z [Cache was enabled](https://github.com/gradle/actions/blob/main/docs/setup-gradle.md#caching-build-state-between-jobs) — Gradle User Home was restored from the cache and saved for use by subsequent jobs.
+2026-12-02T00:58:37.1799286Z 
+2026-12-02T00:58:37.1800759Z [Cache cleanup](https://github.com/gradle/actions/blob/main/docs/setup-gradle.md#configuring-cache-cleanup) purged stale files from Gradle User Home before saving.
+2026-12-02T00:58:37.1802379Z 
+2026-12-02T00:58:37.1802607Z <table>
+2026-12-02T00:58:37.1803473Z     <tr><td></td><th>Count</th><th>Total Size (Mb)</th><th>Total Time (ms)</th></tr>
+2026-12-02T00:58:37.1804398Z     <tr><td>Entries Restored</td>
+2026-12-02T00:58:37.1805358Z         <td>8</td>
+2026-12-02T00:58:37.1805934Z         <td>869</td>
+2026-12-02T00:58:37.1806528Z         <td>17335</td>
+2026-12-02T00:58:37.1807073Z     </tr>
+2026-12-02T00:58:37.1807615Z     <tr><td>Entries Saved</td>
+2026-12-02T00:58:37.1808267Z         <td>7</td>
+2026-12-02T00:58:37.1808805Z         <td>1136</td>
+2026-12-02T00:58:37.1809298Z         <td>16642</td>
+2026-12-02T00:58:37.1809864Z     </tr>
+2026-12-02T00:58:37.1810389Z </table>
+2026-12-02T00:58:37.1810691Z 
+2026-12-02T00:58:37.1810939Z <pre>
+2026-12-02T00:58:37.1811497Z Entry: Gradle User Home
+2026-12-02T00:58:37.1812837Z     Requested Key : gradle-home-v2|Linux-X64|build-and-release[1bb9cb45e6f5daafb16f9ffc30832986]-7304d329fe7bc7efdc0e059d3ef482c3398f74c4
+2026-12-02T00:58:37.1814016Z     Restored  Key : gradle-home-v2|Linux-X64|build-and-release[1bb9cb45e6f5daafb16f9ffc30832986]-bbcc195e17f7f1c641092bdbc47d6140747dfff0
+2026-12-02T00:58:37.1814756Z               Size: 5 MB (4984546 B)
+2026-12-02T00:58:37.1815147Z               Time: 581 ms
+2026-12-02T00:58:37.1815533Z               (Entry restored: partial match found)
+2026-12-02T00:58:37.1816306Z     Saved     Key : gradle-home-v2|Linux-X64|build-and-release[1bb9cb45e6f5daafb16f9ffc30832986]-7304d329fe7bc7efdc0e059d3ef482c3398f74c4
+2026-12-02T00:58:37.1817021Z               Size: 11 MB (12053323 B)
+2026-12-02T00:58:37.1817396Z               Time: 675 ms
+2026-12-02T00:58:37.1817737Z               (Entry saved)
+2026-12-02T00:58:37.1818074Z ---
+2026-12-02T00:58:37.1818471Z Entry: caches/9.3.1/generated-gradle-jars/gradle-api-9.3.1.jar
+2026-12-02T00:58:37.1819121Z     Requested Key : gradle-generated-gradle-jars-v2-cb4b032a7d08b9bf1e84e9eacaebcc29
+2026-12-02T00:58:37.1826131Z     Restored  Key : gradle-generated-gradle-jars-v2-cb4b032a7d08b9bf1e84e9eacaebcc29
+2026-12-02T00:58:37.1826748Z               Size: 40 MB (41993401 B)
+2026-12-02T00:58:37.1827365Z               Time: 2089 ms
+2026-12-02T00:58:37.1827764Z               (Entry restored: exact match found)
+2026-12-02T00:58:37.1828172Z     Saved     Key : 
+2026-12-02T00:58:37.1828606Z               Size: 
+2026-12-02T00:58:37.1828966Z               Time: 
+2026-12-02T00:58:37.1829319Z               (Entry not saved: contents unchanged)
+2026-12-02T00:58:37.1829713Z ---
+2026-12-02T00:58:37.1830008Z Entry: dependencies
+2026-12-02T00:58:37.1830488Z     Requested Key : gradle-dependencies-v2-363d96918f0640a5ff59904d4d539247
+2026-12-02T00:58:37.1831148Z     Restored  Key : gradle-dependencies-v2-363d96918f0640a5ff59904d4d539247
+2026-12-02T00:58:37.1831667Z               Size: 547 MB (573382283 B)
+2026-12-02T00:58:37.1832298Z               Time: 5710 ms
+2026-12-02T00:58:37.1832857Z               (Entry restored: exact match found)
+2026-12-02T00:58:37.1833391Z     Saved     Key : gradle-dependencies-v2-14619b106a619913367c4fc45236e6a1
+2026-12-02T00:58:37.1833893Z               Size: 575 MB (603300337 B)
+2026-12-02T00:58:37.1834279Z               Time: 4989 ms
+2026-12-02T00:58:37.1834626Z               (Entry saved)
+2026-12-02T00:58:37.1834946Z ---
+2026-12-02T00:58:37.1835605Z Entry: instrumented-jars
+2026-12-02T00:58:37.1836535Z     Requested Key : gradle-instrumented-jars-v2-bb910fcacf708cb42c10c2b5b22b5d19
+2026-12-02T00:58:37.1837865Z     Restored  Key : gradle-instrumented-jars-v2-bb910fcacf708cb42c10c2b5b22b5d19
+2026-12-02T00:58:37.1838470Z               Size: 0 MB (59850 B)
+2026-12-02T00:58:37.1838862Z               Time: 828 ms
+2026-12-02T00:58:37.1839251Z               (Entry restored: exact match found)
+2026-12-02T00:58:37.1839807Z     Saved     Key : gradle-instrumented-jars-v2-c703f1a737bf35e3fdd09418f19cabaf
+2026-12-02T00:58:37.1840341Z               Size: 0 MB (64742 B)
+2026-12-02T00:58:37.1840726Z               Time: 305 ms
+2026-12-02T00:58:37.1841069Z               (Entry saved)
+2026-12-02T00:58:37.1841552Z ---
+2026-12-02T00:58:37.1841855Z Entry: build-cache
+2026-12-02T00:58:37.1842543Z     Requested Key : gradle-build-cache-v2-678fc233a85bd42b1941166bc16c6a64
+2026-12-02T00:58:37.1843194Z     Restored  Key : gradle-build-cache-v2-678fc233a85bd42b1941166bc16c6a64
+2026-12-02T00:58:37.1843886Z               Size: 55 MB (58093528 B)
+2026-12-02T00:58:37.1844278Z               Time: 1291 ms
+2026-12-02T00:58:37.1844668Z               (Entry restored: exact match found)
+2026-12-02T00:58:37.1845185Z     Saved     Key : gradle-build-cache-v2-b188bc391f26dbe7a85206941e4cf740
+2026-12-02T00:58:37.1845684Z               Size: 106 MB (111595248 B)
+2026-12-02T00:58:37.1846060Z               Time: 2722 ms
+2026-12-02T00:58:37.1846400Z               (Entry saved)
+2026-12-02T00:58:37.1846718Z ---
+2026-12-02T00:58:37.1847009Z Entry: kotlin-dsl
+2026-12-02T00:58:37.1847454Z     Requested Key : gradle-kotlin-dsl-v2-839de63980d6322ba92910c42d7f117f
+2026-12-02T00:58:37.1848062Z     Restored  Key : gradle-kotlin-dsl-v2-839de63980d6322ba92910c42d7f117f
+2026-12-02T00:58:37.1848541Z               Size: 0 MB (94134 B)
+2026-12-02T00:58:37.1848919Z               Time: 980 ms
+2026-12-02T00:58:37.1849292Z               (Entry restored: exact match found)
+2026-12-02T00:58:37.1849830Z     Saved     Key : gradle-kotlin-dsl-v2-c2c0b7752ee9fb6e634908a4a519887e
+2026-12-02T00:58:37.1850323Z               Size: 0 MB (160789 B)
+2026-12-02T00:58:37.1850699Z               Time: 348 ms
+2026-12-02T00:58:37.1851032Z               (Entry saved)
+2026-12-02T00:58:37.1851365Z ---
+2026-12-02T00:58:37.1851647Z Entry: groovy-dsl
+2026-12-02T00:58:37.1852257Z     Requested Key : gradle-groovy-dsl-v2-057dd9ac931c9e5e19b427f2b55ce086
+2026-12-02T00:58:37.1852881Z     Restored  Key : gradle-groovy-dsl-v2-057dd9ac931c9e5e19b427f2b55ce086
+2026-12-02T00:58:37.1853382Z               Size: 0 MB (91431 B)
+2026-12-02T00:58:37.1853747Z               Time: 623 ms
+2026-12-02T00:58:37.1854110Z               (Entry restored: exact match found)
+2026-12-02T00:58:37.1854626Z     Saved     Key : gradle-groovy-dsl-v2-44f15394133f3e6346fc0205906c57c6
+2026-12-02T00:58:37.1855126Z               Size: 0 MB (102340 B)
+2026-12-02T00:58:37.1855644Z               Time: 275 ms
+2026-12-02T00:58:37.1856000Z               (Entry saved)
+2026-12-02T00:58:37.1856335Z ---
+2026-12-02T00:58:37.1856622Z Entry: transforms
+2026-12-02T00:58:37.1857087Z     Requested Key : gradle-transforms-v2-1b714d95fcb2209bd7444c23da669a0c
+2026-12-02T00:58:37.1857708Z     Restored  Key : gradle-transforms-v2-1b714d95fcb2209bd7444c23da669a0c
+2026-12-02T00:58:37.1858216Z               Size: 221 MB (231997274 B)
+2026-12-02T00:58:37.1858597Z               Time: 5233 ms
+2026-12-02T00:58:37.1858978Z               (Entry restored: exact match found)
+2026-12-02T00:58:37.1859504Z     Saved     Key : gradle-transforms-v2-7c8dbdc3f15c3aea0ff5b115a94aaf98
+2026-12-02T00:58:37.1860006Z               Size: 443 MB (464185124 B)
+2026-12-02T00:58:37.1860382Z               Time: 7328 ms
+2026-12-02T00:58:37.1860718Z               (Entry saved)
+2026-12-02T00:58:37.1861041Z </pre>
+2026-12-02T00:58:37.1861327Z </details>
+2026-12-02T00:58:37.1861491Z 
+2026-12-02T00:58:37.1861882Z ##[endgroup]
+2026-12-02T00:58:37.1862412Z Completed post-action step
+2026-12-02T00:58:37.2240546Z Post job cleanup.
+2026-12-02T00:58:37.3880365Z Post job cleanup.
+2026-12-02T00:58:37.4886397Z [command]/usr/bin/git version
+2026-12-02T00:58:37.4934976Z git version 2.56.1
+2026-12-02T00:58:37.4978740Z Temporarily overriding HOME='/home/runner/work/_temp/e7ccfb71-9354-4da5-b145-c446b8255c48' before making global git config changes
+2026-12-02T00:58:37.4980600Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T00:58:37.4984138Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Eyeline/Eyeline
+2026-12-02T00:58:37.5036750Z Removing SSH command configuration
+2026-12-02T00:58:37.5037508Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T00:58:37.5092880Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T00:58:37.5456883Z Removing HTTP extra header
+2026-12-02T00:58:37.5457882Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T00:58:37.5505815Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T00:58:37.5825502Z Removing includeIf entries pointing to credentials config files
+2026-12-02T00:58:37.5831691Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T00:58:37.5862870Z includeif.gitdir:/home/runner/work/Eyeline/Eyeline/.git.path
+2026-12-02T00:58:37.5864379Z includeif.gitdir:/home/runner/work/Eyeline/Eyeline/.git/worktrees/*.path
+2026-12-02T00:58:37.5865764Z includeif.gitdir:/github/workspace/.git.path
+2026-12-02T00:58:37.5867037Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-02T00:58:37.5873699Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/Eyeline/Eyeline/.git.path
+2026-12-02T00:58:37.5904778Z /home/runner/work/_temp/git-credentials-fff15ea9-9b94-46d9-9491-0d0811ab84e0.config
+2026-12-02T00:58:37.5917228Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/Eyeline/Eyeline/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-fff15ea9\-9b94\-46d9\-9491\-0d0811ab84e0\.config
+2026-12-02T00:58:37.5957194Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/Eyeline/Eyeline/.git/worktrees/*.path
+2026-12-02T00:58:37.5991639Z /home/runner/work/_temp/git-credentials-fff15ea9-9b94-46d9-9491-0d0811ab84e0.config
+2026-12-02T00:58:37.6004336Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/Eyeline/Eyeline/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-fff15ea9\-9b94\-46d9\-9491\-0d0811ab84e0\.config
+2026-12-02T00:58:37.6040565Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-02T00:58:37.6065507Z /github/runner_temp/git-credentials-fff15ea9-9b94-46d9-9491-0d0811ab84e0.config
+2026-12-02T00:58:37.6076072Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-fff15ea9\-9b94\-46d9\-9491\-0d0811ab84e0\.config
+2026-12-02T00:58:37.6112466Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-02T00:58:37.6136360Z /github/runner_temp/git-credentials-fff15ea9-9b94-46d9-9491-0d0811ab84e0.config
+2026-12-02T00:58:37.6144463Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-fff15ea9\-9b94\-46d9\-9491\-0d0811ab84e0\.config
+2026-12-02T00:58:37.6179188Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T00:58:37.6463472Z Removing credentials config '/home/runner/work/_temp/git-credentials-fff15ea9-9b94-46d9-9491-0d0811ab84e0.config'
+2026-12-02T00:58:37.6635296Z Cleaning up orphan processes

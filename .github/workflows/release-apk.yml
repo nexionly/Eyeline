@@ -2,17 +2,23 @@ name: Build & Release Eyeline APK
 
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Optional release tag (e.g. v3.0) to publish a GitHub Release'
+        description: 'Optional release tag override (defaults to v<versionName> from app/build.gradle.kts)'
         required: false
         default: ''
 
 permissions:
   contents: write
+
+concurrency:
+  group: release-apk-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-and-release:
@@ -52,13 +58,17 @@ jobs:
         env:
           HAS_RELEASE_KEYSTORE: ${{ secrets.RELEASE_KEYSTORE_BASE64 != '' && secrets.STORE_PASSWORD != '' && secrets.KEY_PASSWORD != '' }}
         run: |
+          APP_VERSION=$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' app/build.gradle.kts | head -n 1)
           if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
             TAG="${GITHUB_REF_NAME}"
           elif [[ -n "${{ inputs.tag_name }}" ]]; then
             TAG="${{ inputs.tag_name }}"
+          elif [[ -n "${APP_VERSION}" ]]; then
+            TAG="v${APP_VERSION}"
           else
             TAG="v-dev-${GITHUB_RUN_NUMBER}"
           fi
+          echo "Resolved release tag: ${TAG}"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 
           if [[ "${HAS_RELEASE_KEYSTORE}" == "true" ]]; then
@@ -115,11 +125,14 @@ jobs:
           name: Eyeline-${{ steps.config.outputs.tag }}-apk
           path: release_out/*.apk
 
-      - name: Publish GitHub Release with APK
-        if: github.ref_type == 'tag' || inputs.tag_name != ''
+      - name: Publish or Update GitHub Release with APK
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.config.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           name: Eyeline ${{ steps.config.outputs.tag }}
           generate_release_notes: true
+          make_latest: 'true'
+          overwrite_files: true
+          fail_on_unmatched_files: true
           files: release_out/*.apk
