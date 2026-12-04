@@ -8,7 +8,6 @@ import com.example.capture.AudioWaveformExtractor
 import com.example.capture.CountdownSoundPlayer
 import com.example.capture.PreRollAudioMonitor
 import com.example.capture.TimelineEditState
-import com.example.capture.VideoAspectCropper
 import com.example.capture.VideoCutRenderer
 import com.example.capture.VideoExportMetadata
 import com.example.capture.VideoExportResult
@@ -67,12 +66,6 @@ sealed interface StudioPhase {
         val isScrollPaused: Boolean = false,
         val hasStartedCapture: Boolean = false,
         val isLeadInHold: Boolean = true,
-    ) : StudioPhase
-
-    data class ProcessingCrop(
-        val rawVideoPath: String,
-        val recordedAtMillis: Long,
-        val progress: Float = 0f,
     ) : StudioPhase
 
     data class Review(
@@ -149,7 +142,6 @@ class StudioViewModel(
     private var leadInHoldJob: Job? = null
     private var waveformJob: Job? = null
     private var renderJob: Job? = null
-    private var cropJob: Job? = null
     private var hasAudioPermission: Boolean = false
     private val recordingBarHistory = ArrayDeque<Float>(AUDIO_BAR_COUNT)
     private val cachedWaveforms = mutableMapOf<String, WaveformLoadState>()
@@ -169,7 +161,6 @@ class StudioViewModel(
     fun startPreRollMicMonitor() {
         if (!hasAudioPermission) return
         if (_phase.value is StudioPhase.Recording ||
-            _phase.value is StudioPhase.ProcessingCrop ||
             _phase.value is StudioPhase.Review ||
             _phase.value is StudioPhase.Trimming
         ) return
@@ -192,7 +183,6 @@ class StudioViewModel(
             is StudioPhase.Preview -> beginCountdown()
             is StudioPhase.Countdown -> cancelCountdown()
             is StudioPhase.Recording -> requestStopRecording()
-            is StudioPhase.ProcessingCrop,
             is StudioPhase.Review,
             is StudioPhase.Trimming,
             -> Unit
@@ -339,7 +329,7 @@ class StudioViewModel(
         _audioBars.value = padded
     }
 
-    fun onRecordingFinalized(outputFile: File?, errorText: String?, context: Context? = null) {
+    fun onRecordingFinalized(outputFile: File?, errorText: String?) {
         isStopRequested = false
         timerJob?.cancel()
         timerJob = null
@@ -352,84 +342,14 @@ class StudioViewModel(
             return
         }
 
-        val recordedAt = System.currentTimeMillis()
-        val currentSettings = settings.value
-        if (currentSettings.recordingAspectMode == RecordingAspectMode.WIDE_16_9 && context != null) {
-            val appContext = context.applicationContext
-            val croppedFile = File(appContext.cacheDir, "eyeline_wide_${recordedAt}.mp4")
-            val cropOffsetY = currentSettings.wideCropOffsetY
-
-            _phase.value = StudioPhase.ProcessingCrop(
-                rawVideoPath = outputFile.absolutePath,
-                recordedAtMillis = recordedAt,
-                progress = 0.04f,
-            )
-
-            cropJob?.cancel()
-            cropJob = viewModelScope.launch {
-                val result = VideoAspectCropper.cropToWide16x9(
-                    context = appContext,
-                    sourceFile = outputFile,
-                    outputFile = croppedFile,
-                    offsetY = cropOffsetY,
-                    onProgress = { progress ->
-                        _phase.update { state ->
-                            if (state is StudioPhase.ProcessingCrop &&
-                                state.rawVideoPath == outputFile.absolutePath
-                            ) {
-                                state.copy(progress = progress)
-                            } else {
-                                state
-                            }
-                        }
-                    },
-                )
-
-                // Always clean up the uncropped raw portrait cache file after processing
-                launch(Dispatchers.IO) { runCatching { outputFile.delete() } }
-
-                when (result) {
-                    is VideoRenderResult.Success -> {
-                        _phase.value = StudioPhase.Review(
-                            originalVideoPath = result.outputFile.absolutePath,
-                            activeVideoPath = result.outputFile.absolutePath,
-                            recordedAtMillis = recordedAt,
-                            aspectMode = RecordingAspectMode.WIDE_16_9,
-                            appliedEditState = null,
-                            saveState = SaveState.Idle,
-                        )
-                    }
-
-                    is VideoRenderResult.Failure -> {
-                        _errorMessage.value = result.message
-                        _phase.value = StudioPhase.Preview
-                        startPreRollMicMonitor()
-                    }
-                }
-            }
-        } else {
-            _phase.value = StudioPhase.Review(
-                originalVideoPath = outputFile.absolutePath,
-                activeVideoPath = outputFile.absolutePath,
-                recordedAtMillis = recordedAt,
-                aspectMode = RecordingAspectMode.VERTICAL_9_16,
-                appliedEditState = null,
-                saveState = SaveState.Idle,
-            )
-        }
-    }
-
-    fun cancelWideCrop() {
-        val processing = _phase.value as? StudioPhase.ProcessingCrop ?: return
-        cropJob?.cancel()
-        cropJob = null
-        val rawPath = processing.rawVideoPath
-        viewModelScope.launch(Dispatchers.IO) {
-            runCatching { File(rawPath).delete() }
-        }
-        _scrollResetCounter.update { it + 1 }
-        _phase.value = StudioPhase.Preview
-        startPreRollMicMonitor()
+        _phase.value = StudioPhase.Review(
+            originalVideoPath = outputFile.absolutePath,
+            activeVideoPath = outputFile.absolutePath,
+            recordedAtMillis = System.currentTimeMillis(),
+            aspectMode = settings.value.recordingAspectMode,
+            appliedEditState = null,
+            saveState = SaveState.Idle,
+        )
     }
 
     fun openTrimEditor() {
@@ -656,10 +576,7 @@ class StudioViewModel(
         waveformJob = null
         renderJob?.cancel()
         renderJob = null
-        cropJob?.cancel()
-        cropJob = null
         val pathsToDelete = when (val current = _phase.value) {
-            is StudioPhase.ProcessingCrop -> setOf(current.rawVideoPath)
             is StudioPhase.Review -> setOf(current.originalVideoPath, current.activeVideoPath)
             is StudioPhase.Trimming -> setOf(current.originalVideoPath, current.previousActiveVideoPath)
             else -> emptySet()
@@ -808,20 +725,6 @@ class StudioViewModel(
         viewModelScope.launch { preferences.setRecordingAspectMode(next) }
     }
 
-    fun updateWideCropOffsetYLive(offsetY: Float) {
-        if (_phase.value !is StudioPhase.Preview) return
-        preferences.updateWideCropOffsetYInMemory(offsetY)
-    }
-
-    fun commitWideCropOffsetY(offsetY: Float) {
-        viewModelScope.launch { preferences.persistWideCropOffsetY(offsetY) }
-    }
-
-    fun resetWideCropOffset() {
-        if (_phase.value !is StudioPhase.Preview) return
-        viewModelScope.launch { preferences.persistWideCropOffsetY(0f) }
-    }
-
     override fun onCleared() {
         super.onCleared()
         countdownJob?.cancel()
@@ -829,10 +732,8 @@ class StudioViewModel(
         leadInHoldJob?.cancel()
         waveformJob?.cancel()
         renderJob?.cancel()
-        cropJob?.cancel()
         preRollAudioMonitor.stopImmediately()
         val pathsToDelete = when (val current = _phase.value) {
-            is StudioPhase.ProcessingCrop -> setOf(current.rawVideoPath)
             is StudioPhase.Review -> setOf(current.originalVideoPath, current.activeVideoPath)
             is StudioPhase.Trimming -> setOf(current.originalVideoPath, current.previousActiveVideoPath)
             else -> emptySet()

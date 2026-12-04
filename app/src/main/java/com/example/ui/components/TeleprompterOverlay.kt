@@ -76,6 +76,7 @@ fun TeleprompterOverlay(
     onTapTogglePause: () -> Unit,
     modifier: Modifier = Modifier,
     overlayHeight: Dp = 232.dp,
+    eyeLineTopOffset: Dp = 52.dp,
 ) {
     val scrollState = rememberScrollState()
     val density = LocalDensity.current
@@ -121,7 +122,6 @@ fun TeleprompterOverlay(
         }
     }
 
-    val eyeLineTopOffset = 52.dp
     val eyeLineBandHeight = (fontSizeSp * 1.65f).coerceIn(46f, 78f).dp
 
     Box(
