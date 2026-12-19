@@ -17,8 +17,8 @@ android {
     applicationId = "com.aistudio.eyeline.vkqrmp"
     minSdk = 24
     targetSdk = 36
-    versionCode = 11
-    versionName = "11.0"
+    versionCode = (project.findProperty("appVersionCode") as String?)?.toIntOrNull() ?: 14
+    versionName = (project.findProperty("appVersionName") as String?) ?: "14.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
