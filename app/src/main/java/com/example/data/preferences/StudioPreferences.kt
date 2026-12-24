@@ -46,6 +46,8 @@ data class PrompterSettings(
     val rimLightIntensity: Float = 0.72f,
     val volumeDownShutterEnabled: Boolean = true,
     val countdownSoundsEnabled: Boolean = true,
+    val voicePacingEnabled: Boolean = false,
+    val voicePacingSensitivity: Float = 0.5f,
     val recordingAspectMode: RecordingAspectMode = RecordingAspectMode.VERTICAL_9_16,
     val wideCropOffsetY: Float = 0f,
     val hasSeededStarter: Boolean = false,
@@ -65,6 +67,8 @@ class StudioPreferencesRepository(
         val RIM_LIGHT_INTENSITY = floatPreferencesKey("rim_light_intensity")
         val VOLUME_DOWN_SHUTTER = booleanPreferencesKey("volume_down_shutter_enabled")
         val COUNTDOWN_SOUNDS = booleanPreferencesKey("countdown_sounds_enabled")
+        val VOICE_PACING_ENABLED = booleanPreferencesKey("voice_pacing_enabled")
+        val VOICE_PACING_SENSITIVITY = floatPreferencesKey("voice_pacing_sensitivity")
         val RECORDING_ASPECT_MODE = stringPreferencesKey("recording_aspect_mode")
         val WIDE_CROP_OFFSET_Y = floatPreferencesKey("wide_crop_offset_y")
         val HAS_SEEDED_STARTER = booleanPreferencesKey("has_seeded_starter")
@@ -88,6 +92,8 @@ class StudioPreferencesRepository(
             rimLightIntensity = (prefs[Keys.RIM_LIGHT_INTENSITY] ?: 0.72f).coerceIn(0.35f, 1f),
             volumeDownShutterEnabled = prefs[Keys.VOLUME_DOWN_SHUTTER] ?: true,
             countdownSoundsEnabled = prefs[Keys.COUNTDOWN_SOUNDS] ?: true,
+            voicePacingEnabled = prefs[Keys.VOICE_PACING_ENABLED] ?: false,
+            voicePacingSensitivity = (prefs[Keys.VOICE_PACING_SENSITIVITY] ?: 0.5f).coerceIn(0f, 1f),
             recordingAspectMode = prefs[Keys.RECORDING_ASPECT_MODE]?.let { raw ->
                 runCatching { RecordingAspectMode.valueOf(raw) }.getOrNull()
             } ?: RecordingAspectMode.VERTICAL_9_16,
@@ -161,6 +167,17 @@ class StudioPreferencesRepository(
     suspend fun setCountdownSoundsEnabled(enabled: Boolean) {
         _cachedSettings.update { it.copy(countdownSoundsEnabled = enabled) }
         context.studioDataStore.edit { it[Keys.COUNTDOWN_SOUNDS] = enabled }
+    }
+
+    suspend fun setVoicePacingEnabled(enabled: Boolean) {
+        _cachedSettings.update { it.copy(voicePacingEnabled = enabled) }
+        context.studioDataStore.edit { it[Keys.VOICE_PACING_ENABLED] = enabled }
+    }
+
+    suspend fun updateVoicePacingSensitivity(sensitivity: Float) {
+        val clamped = sensitivity.coerceIn(0f, 1f)
+        _cachedSettings.update { it.copy(voicePacingSensitivity = clamped) }
+        context.studioDataStore.edit { it[Keys.VOICE_PACING_SENSITIVITY] = clamped }
     }
 
     suspend fun setRecordingAspectMode(mode: RecordingAspectMode) {

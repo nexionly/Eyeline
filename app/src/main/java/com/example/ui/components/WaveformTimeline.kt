@@ -63,6 +63,7 @@ fun WaveformTimeline(
     onSegmentTap: (Long) -> Unit,
     onScrubbingChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    suggestedSilenceRanges: List<LongRange> = emptyList(),
 ) {
     val density = LocalDensity.current
     val haptics = LocalHapticFeedback.current
@@ -283,6 +284,29 @@ fun WaveformTimeline(
                         end = Offset(segLeft, trackBottom - 2.dp.toPx()),
                         strokeWidth = 1.5.dp.toPx(),
                     )
+                }
+            }
+
+            // Highlight detected unapplied silence bands so creators can preview auto-trim targets
+            if (suggestedSilenceRanges.isNotEmpty()) {
+                val silenceTint = Color(0xFF4FD1C5)
+                suggestedSilenceRanges.forEach { range ->
+                    val bandLeft = msToX(range.first, dur)
+                    val bandRight = msToX(range.last, dur)
+                    val bandWidth = (bandRight - bandLeft).coerceAtLeast(0f)
+                    if (bandWidth > 1f) {
+                        drawRect(
+                            color = silenceTint.copy(alpha = 0.16f),
+                            topLeft = Offset(bandLeft, trackTop),
+                            size = Size(bandWidth, trackHeight),
+                        )
+                        drawLine(
+                            color = silenceTint.copy(alpha = 0.78f),
+                            start = Offset(bandLeft, trackTop + 1.5.dp.toPx()),
+                            end = Offset(bandRight, trackTop + 1.5.dp.toPx()),
+                            strokeWidth = 2.dp.toPx(),
+                        )
+                    }
                 }
             }
 

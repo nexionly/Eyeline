@@ -53,7 +53,10 @@
     <string name="studio_record_stop">Stop recording</string>
     <string name="studio_countdown_cancel">Tap to cancel</string>
     <string name="studio_scroll_paused">Scroll paused · Tap to resume</string>
+    <string name="studio_voice_listening">Listening · Speak to scroll</string>
+    <string name="studio_voice_pacing_badge">Voice pacing</string>
     <string name="studio_drag_hint">Tap to pause · Drag to scrub</string>
+    <string name="studio_drag_hint_voice">Voice pacing on · Tap to pause</string>
     <string name="studio_volume_hint">Options</string>
     <string name="studio_flip_camera">Switch camera</string>
     <string name="studio_aspect_vertical_label">9:16</string>
@@ -66,6 +69,12 @@
     <string name="adjust_title">Studio Controls</string>
     <string name="adjust_font_size">Text Size</string>
     <string name="adjust_scroll_speed">Scroll Speed</string>
+    <string name="adjust_voice_pacing">Voice Pacing</string>
+    <string name="adjust_voice_pacing_desc">Scrolls while you speak and pauses on silence</string>
+    <string name="adjust_voice_sensitivity">Mic Sensitivity</string>
+    <string name="adjust_voice_sensitivity_low">Low</string>
+    <string name="adjust_voice_sensitivity_balanced">Balanced</string>
+    <string name="adjust_voice_sensitivity_high">High</string>
     <string name="adjust_backdrop_darkness">Backdrop Darkness</string>
     <string name="adjust_rim_light">Screen Rim Light</string>
     <string name="adjust_rim_light_desc">Illuminates screen edges for face fill light</string>
@@ -127,4 +136,8 @@
     <string name="trim_rendering_progress">Rendering cuts · %1$d%%</string>
     <string name="trim_cancel_render">Cancel Render</string>
     <string name="trim_render_error">Could not render cuts. Please try again.</string>
+    <string name="trim_auto_silence_cta">Trim Silence</string>
+    <string name="trim_auto_silence_summary_one">1 pause · Save %1$s</string>
+    <string name="trim_auto_silence_summary_many">%1$d pauses · Save %2$s</string>
+    <string name="trim_auto_silence_trimmed_hint">Silence trimmed · Tap any cut to restore</string>
 </resources>

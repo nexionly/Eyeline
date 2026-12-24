@@ -191,4 +191,84 @@ class ExampleUnitTest {
             )
         )
     }
+
+    @Test
+    fun `voice pacing engine gates scroll on speech, holds across breaths, and falls back if mic inactive`() {
+        val engine = com.example.capture.VoicePacingEngine(
+            breathHangoverMs = 650L,
+            rampUpMs = 140L,
+            rampDownMs = 280L,
+        )
+
+        // Quiet ambient noise stays paused
+        var snap = engine.update(audioLevel = 0.08f, sensitivity = 0.5f, nowMs = 1_000L, isMicStreamActive = true)
+        assertFalse(snap.isVoiceActive)
+        assertEquals(0f, snap.scrollMultiplier, 0.001f)
+
+        // Speaking opens gate and ramps up to 1.0 smoothly
+        snap = engine.update(audioLevel = 0.55f, sensitivity = 0.5f, nowMs = 1_070L, isMicStreamActive = true)
+        assertTrue(snap.isVoiceActive)
+        assertTrue(snap.hasHeardSpeech)
+        assertTrue(snap.scrollMultiplier > 0.4f)
+
+        snap = engine.update(audioLevel = 0.50f, sensitivity = 0.5f, nowMs = 1_220L, isMicStreamActive = true)
+        assertEquals(1f, snap.scrollMultiplier, 0.001f)
+
+        // Brief 400ms breath stays awake during 650ms hangover window
+        snap = engine.update(audioLevel = 0.06f, sensitivity = 0.5f, nowMs = 1_620L, isMicStreamActive = true)
+        assertTrue(snap.isVoiceActive)
+        assertEquals(1f, snap.scrollMultiplier, 0.001f)
+
+        // Sustained silence past hangover closes gate and ramps smoothly back down to 0
+        snap = engine.update(audioLevel = 0.06f, sensitivity = 0.5f, nowMs = 1_900L, isMicStreamActive = true)
+        assertFalse(snap.isVoiceActive)
+        snap = engine.update(audioLevel = 0.06f, sensitivity = 0.5f, nowMs = 2_100L, isMicStreamActive = true)
+        snap = engine.update(audioLevel = 0.06f, sensitivity = 0.5f, nowMs = 2_300L, isMicStreamActive = true)
+        assertEquals(0f, snap.scrollMultiplier, 0.001f)
+
+        // Inactive mic hardware stream never stalls teleprompter
+        val fallbackSnap = engine.update(audioLevel = 0f, sensitivity = 0.5f, nowMs = 2_400L, isMicStreamActive = false)
+        assertTrue(fallbackSnap.isVoiceActive)
+        assertEquals(1f, fallbackSnap.scrollMultiplier, 0.001f)
+    }
+
+    @Test
+    fun `silence trim analyzer detects leading middle and trailing dead air and ignores flat clips`() {
+        // 100 bars across 10,000ms (100ms/bar):
+        // 0..9 (1.0s) leading silence, 10..39 speech, 40..54 (1.5s) middle pause, 55..84 speech, 85..99 (1.5s) trailing silence
+        val bars = (0 until 100).map { i ->
+            when {
+                i in 0..9 -> 0.06f
+                i in 40..54 -> 0.06f
+                i in 85..99 -> 0.06f
+                else -> 0.68f
+            }
+        }
+
+        val analysis = com.example.capture.SilenceTrimAnalyzer.analyze(bars, durationMs = 10_000L)
+        assertTrue(analysis.hasSuggestions)
+        assertEquals(3, analysis.regions.size)
+        assertEquals(com.example.capture.SilenceKind.LEADING, analysis.regions[0].kind)
+        assertEquals(com.example.capture.SilenceKind.MIDDLE, analysis.regions[1].kind)
+        assertEquals(com.example.capture.SilenceKind.TRAILING, analysis.regions[2].kind)
+        // Natural breath padding keeps boundaries safely inside silence
+        assertTrue(analysis.regions[0].endMs < 1_000L)
+        assertTrue(analysis.regions[1].startMs > 4_000L && analysis.regions[1].endMs < 5_500L)
+        assertTrue(analysis.regions[2].startMs > 8_500L)
+
+        // Applying auto-silence cuts marks AI_SILENCE_GAP segments, clears remaining suggestions, and supports single Undo
+        val initial = com.example.capture.TimelineEditState.initial(10_000L)
+        val trimmed = initial.applyAutoSilenceCuts(analysis.ranges)
+        assertEquals(3, trimmed.cutCount)
+        assertTrue(trimmed.removedSegments.all { it.origin == com.example.capture.CutOrigin.AI_SILENCE_GAP })
+        assertFalse(com.example.capture.SilenceTrimAnalyzer.remainingSuggestions(analysis, trimmed).hasSuggestions)
+
+        val undone = trimmed.undo()
+        assertFalse(undone.hasRemovals)
+        assertEquals(10_000L, undone.keptDurationMs)
+
+        // Flat / all-silent waveform never proposes destructive cuts
+        val flatQuiet = List(96) { 0.06f }
+        assertFalse(com.example.capture.SilenceTrimAnalyzer.analyze(flatQuiet, durationMs = 10_000L).hasSuggestions)
+    }
 }

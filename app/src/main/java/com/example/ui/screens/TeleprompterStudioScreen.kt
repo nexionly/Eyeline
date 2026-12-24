@@ -154,6 +154,8 @@ fun TeleprompterStudioScreen(
     val phase by viewModel.phase.collectAsStateWithLifecycle()
     val audioBars by viewModel.audioBars.collectAsStateWithLifecycle()
     val isMicStreamActive by viewModel.isMicStreamActive.collectAsStateWithLifecycle()
+    val voiceScrollMultiplier by viewModel.voiceScrollMultiplier.collectAsStateWithLifecycle()
+    val isVoiceSpeaking by viewModel.isVoiceSpeaking.collectAsStateWithLifecycle()
     val scrollResetCounter by viewModel.scrollResetCounter.collectAsStateWithLifecycle()
     val useFrontCamera by viewModel.useFrontCamera.collectAsStateWithLifecycle()
     val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
@@ -379,6 +381,7 @@ fun TeleprompterStudioScreen(
             sourceVideoPath = currentPhase.originalVideoPath,
             editState = currentPhase.editState,
             waveformState = currentPhase.waveformState,
+            silenceAnalysis = currentPhase.silenceAnalysis,
             renderState = currentPhase.renderState,
             onDurationResolved = viewModel::onTrimDurationResolved,
             onTrimDragStart = viewModel::onTrimDragStart,
@@ -387,6 +390,7 @@ fun TeleprompterStudioScreen(
             onSplitAt = viewModel::onTrimSplitAt,
             onSelectSegmentAt = viewModel::onTrimSelectSegmentAt,
             onToggleCutSelected = viewModel::onTrimToggleCutSelected,
+            onApplyAutoSilenceTrim = viewModel::onApplyAutoSilenceTrim,
             onUndo = viewModel::onTrimUndo,
             onReset = viewModel::onTrimReset,
             onCancel = viewModel::cancelTrimEditor,
@@ -972,12 +976,21 @@ fun TeleprompterStudioScreen(
                     onTapTogglePause = { viewModel.toggleScrollPause() },
                     overlayHeight = 164.dp,
                     eyeLineTopOffset = 30.dp,
+                    scrollSpeedMultiplier = if (settings.voicePacingEnabled) voiceScrollMultiplier else 1f,
+                    isVoicePacingEnabled = settings.voicePacingEnabled,
+                    isVoiceSpeaking = isVoiceSpeaking,
                     modifier = Modifier.widthIn(max = 540.dp),
                 )
 
                 // Micro-hint pill
                 Text(
-                    text = stringResource(R.string.studio_drag_hint),
+                    text = stringResource(
+                        if (settings.voicePacingEnabled) {
+                            R.string.studio_drag_hint_voice
+                        } else {
+                            R.string.studio_drag_hint
+                        }
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = Color.White.copy(alpha = 0.72f),
                     modifier = Modifier
@@ -1042,6 +1055,8 @@ fun TeleprompterStudioScreen(
                         settings = settings,
                         onFontSizeChange = viewModel::updateFontSize,
                         onScrollSpeedChange = viewModel::updateScrollSpeed,
+                        onVoicePacingEnabledChange = viewModel::setVoicePacingEnabled,
+                        onVoicePacingSensitivityChange = viewModel::updateVoicePacingSensitivity,
                         onBackgroundOpacityChange = viewModel::updateBackgroundOpacity,
                         onRimLightEnabledChange = viewModel::setRimLightEnabled,
                         onRimLightToneChange = viewModel::setRimLightTone,
@@ -1200,6 +1215,9 @@ fun TeleprompterStudioScreen(
                     scrollResetCounter = scrollResetCounter,
                     onTapTogglePause = { viewModel.toggleScrollPause() },
                     overlayHeight = 232.dp,
+                    scrollSpeedMultiplier = if (settings.voicePacingEnabled) voiceScrollMultiplier else 1f,
+                    isVoicePacingEnabled = settings.voicePacingEnabled,
+                    isVoiceSpeaking = isVoiceSpeaking,
                 )
 
                 // Unobtrusive One-Handed Micro-Hint Row
@@ -1209,7 +1227,13 @@ fun TeleprompterStudioScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = stringResource(R.string.studio_drag_hint),
+                        text = stringResource(
+                            if (settings.voicePacingEnabled) {
+                                R.string.studio_drag_hint_voice
+                            } else {
+                                R.string.studio_drag_hint
+                            }
+                        ),
                         style = MaterialTheme.typography.labelSmall,
                         color = Color.White.copy(alpha = 0.72f),
                         modifier = Modifier
@@ -1267,6 +1291,8 @@ fun TeleprompterStudioScreen(
                             settings = settings,
                             onFontSizeChange = viewModel::updateFontSize,
                             onScrollSpeedChange = viewModel::updateScrollSpeed,
+                            onVoicePacingEnabledChange = viewModel::setVoicePacingEnabled,
+                            onVoicePacingSensitivityChange = viewModel::updateVoicePacingSensitivity,
                             onBackgroundOpacityChange = viewModel::updateBackgroundOpacity,
                             onRimLightEnabledChange = viewModel::setRimLightEnabled,
                             onRimLightToneChange = viewModel::setRimLightTone,

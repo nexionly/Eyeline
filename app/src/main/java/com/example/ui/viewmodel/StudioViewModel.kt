@@ -1,12 +1,15 @@
 package com.example.ui.viewmodel
 
 import android.content.Context
+import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.capture.AudioWaveformExtractor
 import com.example.capture.CountdownSoundPlayer
 import com.example.capture.PreRollAudioMonitor
+import com.example.capture.SilenceAnalysis
+import com.example.capture.SilenceTrimAnalyzer
 import com.example.capture.TimelineEditState
 import com.example.capture.VideoCutRenderer
 import com.example.capture.VideoExportMetadata
@@ -15,6 +18,7 @@ import com.example.capture.VideoGalleryExporter
 import com.example.capture.VideoRenderResult
 import com.example.capture.VideoShareHelper
 import com.example.capture.VideoShareResult
+import com.example.capture.VoicePacingEngine
 import com.example.capture.WaveformLoadState
 import com.example.data.local.ScriptEntity
 import com.example.data.preferences.PrompterSettings
@@ -89,6 +93,7 @@ sealed interface StudioPhase {
         val aspectMode: RecordingAspectMode = RecordingAspectMode.VERTICAL_9_16,
         val editState: TimelineEditState,
         val waveformState: WaveformLoadState = WaveformLoadState.Loading,
+        val silenceAnalysis: SilenceAnalysis = SilenceAnalysis.Empty,
         val renderState: TrimRenderState = TrimRenderState.Idle,
     ) : StudioPhase
 }
@@ -124,6 +129,12 @@ class StudioViewModel(
     private val _isMicStreamActive = MutableStateFlow(false)
     val isMicStreamActive: StateFlow<Boolean> = _isMicStreamActive.asStateFlow()
 
+    private val _voiceScrollMultiplier = MutableStateFlow(1f)
+    val voiceScrollMultiplier: StateFlow<Float> = _voiceScrollMultiplier.asStateFlow()
+
+    private val _isVoiceSpeaking = MutableStateFlow(false)
+    val isVoiceSpeaking: StateFlow<Boolean> = _isVoiceSpeaking.asStateFlow()
+
     private val _scrollResetCounter = MutableStateFlow(0)
     val scrollResetCounter: StateFlow<Int> = _scrollResetCounter.asStateFlow()
 
@@ -137,9 +148,11 @@ class StudioViewModel(
     val captureCommands: SharedFlow<StudioCaptureCommand> = _captureCommands.asSharedFlow()
 
     private val preRollAudioMonitor = PreRollAudioMonitor()
+    private val voicePacingEngine = VoicePacingEngine()
     private var countdownJob: Job? = null
     private var timerJob: Job? = null
     private var leadInHoldJob: Job? = null
+    private var voicePacingJob: Job? = null
     private var waveformJob: Job? = null
     private var renderJob: Job? = null
     private var hasAudioPermission: Boolean = false
@@ -221,18 +234,66 @@ class StudioViewModel(
     fun onRecordingStarted() {
         val current = _phase.value
         if (current is StudioPhase.Recording) {
-            _phase.value = current.copy(hasStartedCapture = true, isLeadInHold = true)
+            voicePacingEngine.reset()
+            val voiceEnabled = settings.value.voicePacingEnabled
+            _voiceScrollMultiplier.value = if (voiceEnabled) 0f else 1f
+            _isVoiceSpeaking.value = false
+
+            // In Voice Pacing mode, scrolling waits naturally for your first spoken word
+            // (no artificial fixed timer hold needed).
+            _phase.value = current.copy(
+                hasStartedCapture = true,
+                isLeadInHold = !voiceEnabled,
+            )
             if (timerJob == null) {
                 startElapsedTimer()
             }
-            // Hold Line 1 steady briefly as recording begins so the creator never misses their opening words
+            startVoicePacingTicker()
+
             leadInHoldJob?.cancel()
-            leadInHoldJob = viewModelScope.launch {
-                delay(1_150L)
-                _phase.update { state ->
-                    if (state is StudioPhase.Recording) state.copy(isLeadInHold = false) else state
+            if (!voiceEnabled) {
+                // Hold Line 1 steady briefly as recording begins so the creator never misses their opening words
+                leadInHoldJob = viewModelScope.launch {
+                    delay(1_150L)
+                    _phase.update { state ->
+                        if (state is StudioPhase.Recording) state.copy(isLeadInHold = false) else state
+                    }
                 }
             }
+        }
+    }
+
+    private fun startVoicePacingTicker() {
+        voicePacingJob?.cancel()
+        voicePacingJob = viewModelScope.launch {
+            while (_phase.value is StudioPhase.Recording) {
+                val currentSettings = settings.value
+                if (!currentSettings.voicePacingEnabled) {
+                    _voiceScrollMultiplier.value = 1f
+                    _isVoiceSpeaking.value = false
+                } else {
+                    val snapshot = voicePacingEngine.update(
+                        audioLevel = _audioLevel.value,
+                        sensitivity = currentSettings.voicePacingSensitivity,
+                        nowMs = SystemClock.elapsedRealtime(),
+                        isMicStreamActive = _isMicStreamActive.value,
+                    )
+                    _voiceScrollMultiplier.value = snapshot.scrollMultiplier
+                    _isVoiceSpeaking.value = snapshot.isVoiceActive
+                    if (snapshot.isVoiceActive) {
+                        _phase.update { state ->
+                            if (state is StudioPhase.Recording && state.isLeadInHold) {
+                                state.copy(isLeadInHold = false)
+                            } else {
+                                state
+                            }
+                        }
+                    }
+                }
+                delay(45L)
+            }
+            _voiceScrollMultiplier.value = 1f
+            _isVoiceSpeaking.value = false
         }
     }
 
@@ -241,6 +302,10 @@ class StudioViewModel(
         countdownJob = null
         leadInHoldJob?.cancel()
         leadInHoldJob = null
+        voicePacingJob?.cancel()
+        voicePacingJob = null
+        _voiceScrollMultiplier.value = 1f
+        _isVoiceSpeaking.value = false
         if (_phase.value is StudioPhase.Countdown) {
             _phase.value = StudioPhase.Preview
             startPreRollMicMonitor()
@@ -254,6 +319,10 @@ class StudioViewModel(
         timerJob = null
         leadInHoldJob?.cancel()
         leadInHoldJob = null
+        voicePacingJob?.cancel()
+        voicePacingJob = null
+        _voiceScrollMultiplier.value = 1f
+        _isVoiceSpeaking.value = false
         _captureCommands.tryEmit(StudioCaptureCommand.StopVideoCapture)
     }
 
@@ -335,6 +404,10 @@ class StudioViewModel(
         timerJob = null
         leadInHoldJob?.cancel()
         leadInHoldJob = null
+        voicePacingJob?.cancel()
+        voicePacingJob = null
+        _voiceScrollMultiplier.value = 1f
+        _isVoiceSpeaking.value = false
         if (errorText != null || outputFile == null || !outputFile.exists() || outputFile.length() == 0L) {
             _errorMessage.value = errorText ?: "Recording failed. Please try again."
             _phase.value = StudioPhase.Preview
@@ -357,6 +430,7 @@ class StudioViewModel(
         val sourceFile = File(review.originalVideoPath)
         val cachedWaveform = cachedWaveforms[review.originalVideoPath]
         val initialEdit = review.appliedEditState ?: TimelineEditState.initial(durationMs = 1_000L)
+        val initialSilence = computeSilenceAnalysis(cachedWaveform, initialEdit.durationMs)
 
         _phase.value = StudioPhase.Trimming(
             originalVideoPath = review.originalVideoPath,
@@ -366,6 +440,7 @@ class StudioViewModel(
             aspectMode = review.aspectMode,
             editState = initialEdit,
             waveformState = cachedWaveform ?: WaveformLoadState.Loading,
+            silenceAnalysis = initialSilence,
             renderState = TrimRenderState.Idle,
         )
 
@@ -382,7 +457,10 @@ class StudioViewModel(
                     if (current is StudioPhase.Trimming &&
                         current.originalVideoPath == review.originalVideoPath
                     ) {
-                        current.copy(waveformState = extracted)
+                        current.copy(
+                            waveformState = extracted,
+                            silenceAnalysis = computeSilenceAnalysis(extracted, current.editState.durationMs),
+                        )
                     } else {
                         current
                     }
@@ -391,18 +469,28 @@ class StudioViewModel(
         }
     }
 
+    private fun computeSilenceAnalysis(
+        waveformState: WaveformLoadState?,
+        durationMs: Long,
+    ): SilenceAnalysis {
+        val ready = waveformState as? WaveformLoadState.Ready ?: return SilenceAnalysis.Empty
+        return SilenceTrimAnalyzer.analyze(ready.amplitudes, durationMs)
+    }
+
     fun onTrimDurationResolved(durationMs: Long) {
         if (durationMs <= 0L) return
         _phase.update { current ->
             if (current is StudioPhase.Trimming) {
                 val existing = current.editState
-                if (existing.durationMs == durationMs) {
-                    current
-                } else if (!existing.hasEdits) {
-                    current.copy(editState = TimelineEditState.initial(durationMs))
-                } else {
-                    current
+                val updatedEdit = when {
+                    existing.durationMs == durationMs -> existing
+                    !existing.hasEdits -> TimelineEditState.initial(durationMs)
+                    else -> existing
                 }
+                current.copy(
+                    editState = updatedEdit,
+                    silenceAnalysis = computeSilenceAnalysis(current.waveformState, updatedEdit.durationMs),
+                )
             } else {
                 current
             }
@@ -431,6 +519,24 @@ class StudioViewModel(
 
     fun onTrimToggleCutSelected() {
         updateTrimEditState { state -> state.toggleCut(state.selectedSegment?.id) }
+    }
+
+    fun onApplyAutoSilenceTrim() {
+        _phase.update { current ->
+            if (current is StudioPhase.Trimming && current.renderState !is TrimRenderState.Rendering) {
+                val remaining = SilenceTrimAnalyzer.remainingSuggestions(
+                    analysis = current.silenceAnalysis,
+                    editState = current.editState,
+                )
+                if (!remaining.hasSuggestions) {
+                    current
+                } else {
+                    current.copy(editState = current.editState.applyAutoSilenceCuts(remaining.ranges))
+                }
+            } else {
+                current
+            }
+        }
     }
 
     fun onTrimUndo() {
@@ -712,6 +818,14 @@ class StudioViewModel(
         viewModelScope.launch { preferences.setCountdownSoundsEnabled(enabled) }
     }
 
+    fun setVoicePacingEnabled(enabled: Boolean) {
+        viewModelScope.launch { preferences.setVoicePacingEnabled(enabled) }
+    }
+
+    fun updateVoicePacingSensitivity(sensitivity: Float) {
+        viewModelScope.launch { preferences.updateVoicePacingSensitivity(sensitivity) }
+    }
+
     fun setThemeMode(mode: AppThemeMode) {
         viewModelScope.launch { preferences.setThemeMode(mode) }
     }
@@ -730,6 +844,7 @@ class StudioViewModel(
         countdownJob?.cancel()
         timerJob?.cancel()
         leadInHoldJob?.cancel()
+        voicePacingJob?.cancel()
         waveformJob?.cancel()
         renderJob?.cancel()
         preRollAudioMonitor.stopImmediately()

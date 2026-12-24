@@ -6,8 +6,10 @@ import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
 import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -22,6 +24,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -33,6 +36,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCut
@@ -81,6 +85,9 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.example.R
+import com.example.capture.CutOrigin
+import com.example.capture.SilenceAnalysis
+import com.example.capture.SilenceTrimAnalyzer
 import com.example.capture.TimelineEditState
 import com.example.capture.WaveformLoadState
 import com.example.ui.components.WaveformTimeline
@@ -109,6 +116,7 @@ fun TakeTrimEditorScreen(
     sourceVideoPath: String,
     editState: TimelineEditState,
     waveformState: WaveformLoadState,
+    silenceAnalysis: SilenceAnalysis,
     renderState: TrimRenderState,
     onDurationResolved: (Long) -> Unit,
     onTrimDragStart: () -> Unit,
@@ -117,6 +125,7 @@ fun TakeTrimEditorScreen(
     onSplitAt: (Long) -> Unit,
     onSelectSegmentAt: (Long) -> Unit,
     onToggleCutSelected: () -> Unit,
+    onApplyAutoSilenceTrim: () -> Unit,
     onUndo: () -> Unit,
     onReset: () -> Unit,
     onCancel: () -> Unit,
@@ -215,6 +224,12 @@ fun TakeTrimEditorScreen(
     val isSelectedCut = selectedSegment?.isRemoved == true
     val canSplit = editState.canSplitAt(playheadMs)
     val canToggleCut = editState.canToggleCut(selectedSegment?.id)
+    val remainingSilence = remember(silenceAnalysis, editState) {
+        SilenceTrimAnalyzer.remainingSuggestions(silenceAnalysis, editState)
+    }
+    val hasAutoSilenceCuts = remember(editState) {
+        editState.removedSegments.any { it.origin == CutOrigin.AI_SILENCE_GAP }
+    }
 
     Box(
         modifier = modifier
@@ -503,7 +518,11 @@ fun TakeTrimEditorScreen(
                                         is WaveformLoadState.Unavailable ->
                                             stringResource(R.string.trim_no_audio_waveform)
                                         is WaveformLoadState.Ready ->
-                                            stringResource(R.string.trim_hint_controls)
+                                            if (hasAutoSilenceCuts && !remainingSilence.hasSuggestions) {
+                                                stringResource(R.string.trim_auto_silence_trimmed_hint)
+                                            } else {
+                                                stringResource(R.string.trim_hint_controls)
+                                            }
                                     },
                                     style = MaterialTheme.typography.labelSmall,
                                     color = DarkOnSurfaceVariant,
@@ -541,11 +560,96 @@ fun TakeTrimEditorScreen(
                         )
                     }
 
+                    // Auto-Silence Trim Suggestion Bar (appears when dead air or long pauses are detected)
+                    AnimatedVisibility(
+                        visible = remainingSilence.hasSuggestions && !isRendering,
+                        enter = expandVertically() + fadeIn(),
+                        exit = shrinkVertically() + fadeOut(),
+                    ) {
+                        val silenceAccent = Color(0xFF4FD1C5)
+                        val count = remainingSilence.regions.size
+                        val savedSeconds = "%.1fs".format(
+                            java.util.Locale.US,
+                            (remainingSilence.totalRemovableMs / 1000.0).coerceAtLeast(0.1),
+                        )
+                        val summaryText = if (count == 1) {
+                            stringResource(R.string.trim_auto_silence_summary_one, savedSeconds)
+                        } else {
+                            stringResource(R.string.trim_auto_silence_summary_many, count, savedSeconds)
+                        }
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(silenceAccent.copy(alpha = 0.11f))
+                                .border(1.dp, silenceAccent.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
+                                .padding(start = 12.dp, end = 6.dp, top = 4.dp, bottom = 4.dp)
+                                .testTag("trim_auto_silence_banner"),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.AutoFixHigh,
+                                    contentDescription = null,
+                                    tint = silenceAccent,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Text(
+                                    text = summaryText,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = DarkOnSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+
+                            Button(
+                                onClick = {
+                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    val inNewSilence = remainingSilence.ranges.any { playheadMs in it }
+                                    val previewNext = if (inNewSilence) {
+                                        editState.applyAutoSilenceCuts(remainingSilence.ranges)
+                                    } else {
+                                        null
+                                    }
+                                    onApplyAutoSilenceTrim()
+                                    if (previewNext != null) {
+                                        val jump = previewNext.nextPlaybackPosition(playheadMs)
+                                            ?: previewNext.trimStartMs
+                                        playheadMs = jump
+                                        exoPlayer.seekTo(jump)
+                                    }
+                                },
+                                shape = RoundedCornerShape(10.dp),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = silenceAccent,
+                                    contentColor = Color(0xFF06201E),
+                                ),
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .testTag("trim_auto_silence_button"),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.trim_auto_silence_cta),
+                                    style = MaterialTheme.typography.labelMedium,
+                                )
+                            }
+                        }
+                    }
+
                     // Row 2: Interactive Audio Waveform Timeline with Trim Handles & Playhead
                     WaveformTimeline(
                         editState = editState,
                         waveformState = waveformState,
                         playheadMs = playheadMs,
+                        suggestedSilenceRanges = remainingSilence.ranges,
                         onTrimDragStart = {
                             if (exoPlayer.isPlaying) exoPlayer.pause()
                             onTrimDragStart()

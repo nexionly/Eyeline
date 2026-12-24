@@ -22,12 +22,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -77,9 +80,13 @@ fun TeleprompterOverlay(
     modifier: Modifier = Modifier,
     overlayHeight: Dp = 232.dp,
     eyeLineTopOffset: Dp = 52.dp,
+    scrollSpeedMultiplier: Float = 1f,
+    isVoicePacingEnabled: Boolean = false,
+    isVoiceSpeaking: Boolean = false,
 ) {
     val scrollState = rememberScrollState()
     val density = LocalDensity.current
+    val currentSpeedMultiplier by rememberUpdatedState(scrollSpeedMultiplier.coerceIn(0f, 1f))
 
     // Snap scroll cleanly to top whenever reset or retake is triggered
     LaunchedEffect(scrollResetCounter) {
@@ -89,6 +96,7 @@ fun TeleprompterOverlay(
     }
 
     // Silky 60fps frame-clocked continuous scroll that yields gracefully while user drags
+    // and smoothly scales velocity with Voice Pacing multiplier without restarting frames.
     LaunchedEffect(isAutoScrolling, scrollSpeedLevel, fontSizeSp) {
         if (!isAutoScrolling) return@LaunchedEffect
         var lastFrameTimeNanos = 0L
@@ -104,12 +112,16 @@ fun TeleprompterOverlay(
                     .coerceIn(0f, 0.1f)
                 lastFrameTimeNanos = frameTimeNanos
 
-                if (!scrollState.isScrollInProgress && scrollState.value < scrollState.maxValue) {
+                val multiplier = currentSpeedMultiplier
+                if (multiplier > 0.005f &&
+                    !scrollState.isScrollInProgress &&
+                    scrollState.value < scrollState.maxValue
+                ) {
                     val pxPerSec = ScriptMetricsCalculator.scrollPixelsPerSecond(
                         scrollSpeedLevel = scrollSpeedLevel,
                         fontSizeSp = fontSizeSp,
                         density = density.density,
-                    )
+                    ) * multiplier
                     val delta = pxPerSec * dtSeconds + fractionalRemainder
                     val wholePixels = delta.toInt()
                     fractionalRemainder = delta - wholePixels
@@ -229,35 +241,67 @@ fun TeleprompterOverlay(
             }
         }
 
-        // Subtle paused pill indicator while recording
+        // Subtle paused or voice-listening pill indicator while recording
+        val showVoiceWaitingPill = isRecording &&
+            !isScrollPaused &&
+            isVoicePacingEnabled &&
+            !isVoiceSpeaking
+
         AnimatedVisibility(
-            visible = isRecording && isScrollPaused,
+            visible = (isRecording && isScrollPaused) || showVoiceWaitingPill,
             enter = fadeIn(),
             exit = fadeOut(),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 10.dp),
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .background(StudioAmber.copy(alpha = 0.92f))
-                    .padding(horizontal = 12.dp, vertical = 5.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Pause,
-                    contentDescription = null,
-                    tint = Color(0xFF1B1200),
-                    modifier = Modifier.size(14.dp),
-                )
-                Text(
-                    text = stringResource(R.string.studio_scroll_paused),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFF1B1200),
-                    fontWeight = FontWeight.SemiBold,
-                )
+            if (isScrollPaused) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(StudioAmber.copy(alpha = 0.92f))
+                        .padding(horizontal = 12.dp, vertical = 5.dp)
+                        .testTag("teleprompter_paused_pill"),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Pause,
+                        contentDescription = null,
+                        tint = Color(0xFF1B1200),
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.studio_scroll_paused),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color(0xFF1B1200),
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            } else {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(DarkCharcoalBg.copy(alpha = 0.88f))
+                        .border(1.dp, StudioAmber.copy(alpha = 0.65f), CircleShape)
+                        .padding(horizontal = 12.dp, vertical = 5.dp)
+                        .testTag("teleprompter_voice_listening_pill"),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.GraphicEq,
+                        contentDescription = null,
+                        tint = StudioAmber,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.studio_voice_listening),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color(0xFFF9F9FB),
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
             }
         }
     }

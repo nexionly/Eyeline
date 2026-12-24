@@ -197,6 +197,14 @@ class ScriptsViewModel(
         viewModelScope.launch { preferences.setCountdownSoundsEnabled(enabled) }
     }
 
+    fun setVoicePacingEnabled(enabled: Boolean) {
+        viewModelScope.launch { preferences.setVoicePacingEnabled(enabled) }
+    }
+
+    fun updateVoicePacingSensitivity(sensitivity: Float) {
+        viewModelScope.launch { preferences.updateVoicePacingSensitivity(sensitivity) }
+    }
+
     class Factory(
         private val repository: ScriptsRepository,
         private val preferences: StudioPreferencesRepository,

@@ -39,6 +39,7 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.LocalCafe
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Tune
@@ -222,6 +223,13 @@ fun ScriptLibraryScreen(
                         label = "${stringResource(R.string.action_options)} · %.1fx".format(settings.scrollSpeedLevel),
                         onClick = { showStudioSettingsSheet = true },
                     )
+                    if (settings.voicePacingEnabled) {
+                        StudioFeatureChip(
+                            icon = Icons.Rounded.RecordVoiceOver,
+                            label = stringResource(R.string.studio_voice_pacing_badge),
+                            onClick = { showStudioSettingsSheet = true },
+                        )
+                    }
                     if (settings.rimLightEnabled) {
                         StudioFeatureChip(
                             icon = Icons.Rounded.WbIncandescent,
@@ -369,6 +377,8 @@ fun ScriptLibraryScreen(
             LibraryStudioSettingsSheet(
                 settings = settings,
                 onScrollSpeedChange = viewModel::updateScrollSpeed,
+                onVoicePacingEnabledChange = viewModel::setVoicePacingEnabled,
+                onVoicePacingSensitivityChange = viewModel::updateVoicePacingSensitivity,
                 onThemeModeChange = viewModel::setThemeMode,
                 onRimLightEnabledChange = viewModel::setRimLightEnabled,
                 onRimLightToneChange = viewModel::setRimLightTone,
@@ -622,6 +632,8 @@ private const val KOFI_SUPPORT_URL = "https://ko-fi.com/M4R320UNC5"
 private fun LibraryStudioSettingsSheet(
     settings: PrompterSettings,
     onScrollSpeedChange: (Float) -> Unit,
+    onVoicePacingEnabledChange: (Boolean) -> Unit,
+    onVoicePacingSensitivityChange: (Float) -> Unit,
     onThemeModeChange: (AppThemeMode) -> Unit,
     onRimLightEnabledChange: (Boolean) -> Unit,
     onRimLightToneChange: (RimLightTone) -> Unit,
@@ -673,6 +685,75 @@ private fun LibraryStudioSettingsSheet(
                     inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 ),
             )
+        }
+
+        // Voice-Activated Scrolling (Voice Pacing)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.adjust_voice_pacing),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = stringResource(R.string.adjust_voice_pacing_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(
+                checked = settings.voicePacingEnabled,
+                onCheckedChange = onVoicePacingEnabledChange,
+                modifier = Modifier.testTag("settings_switch_voice_pacing"),
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                    checkedTrackColor = MaterialTheme.colorScheme.primary,
+                ),
+            )
+        }
+
+        AnimatedVisibility(visible = settings.voicePacingEnabled) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = stringResource(R.string.adjust_voice_sensitivity),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    val sensitivityLabel = when {
+                        settings.voicePacingSensitivity < 0.33f ->
+                            stringResource(R.string.adjust_voice_sensitivity_low)
+                        settings.voicePacingSensitivity > 0.67f ->
+                            stringResource(R.string.adjust_voice_sensitivity_high)
+                        else ->
+                            stringResource(R.string.adjust_voice_sensitivity_balanced)
+                    }
+                    Text(
+                        text = sensitivityLabel,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                Slider(
+                    value = settings.voicePacingSensitivity,
+                    onValueChange = onVoicePacingSensitivityChange,
+                    valueRange = 0f..1f,
+                    modifier = Modifier.testTag("settings_slider_voice_pacing_sensitivity"),
+                    colors = SliderDefaults.colors(
+                        thumbColor = MaterialTheme.colorScheme.primary,
+                        activeTrackColor = MaterialTheme.colorScheme.primary,
+                        inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    ),
+                )
+            }
         }
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

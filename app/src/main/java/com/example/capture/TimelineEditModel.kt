@@ -328,6 +328,102 @@ data class TimelineEditState(
     }
 
     /**
+     * Non-destructively applies auto-detected silence cuts onto the timeline while preserving
+     * existing manual cuts and pushing a single undo checkpoint so one Undo reverses all of them.
+     */
+    fun applyAutoSilenceCuts(silenceRanges: List<LongRange>): TimelineEditState {
+        if (durationMs <= 0L || silenceRanges.isEmpty()) return this
+
+        val validAutoRanges = silenceRanges
+            .map { range ->
+                val start = range.first.coerceIn(0L, durationMs)
+                val end = range.last.coerceIn(start, durationMs)
+                start..end
+            }
+            .filter { it.last - it.first >= 120L }
+        if (validAutoRanges.isEmpty()) return this
+
+        val existingCuts = segments.filter { it.isRemoved && it.durationMs > 0L }
+        val existingBoundaries = segments
+            .flatMap { listOf(it.startMs, it.endMs) }
+            .filter { it in 0L..durationMs }
+
+        val rawPoints = buildList {
+            add(0L)
+            add(durationMs)
+            addAll(existingBoundaries)
+            validAutoRanges.forEach { range ->
+                add(range.first)
+                add(range.last)
+            }
+        }.sorted()
+
+        // Collapse near-identical boundaries so we never create microscopic splinter clips
+        val mergedPoints = mutableListOf<Long>()
+        for (p in rawPoints) {
+            if (mergedPoints.isEmpty() || p - mergedPoints.last() >= 40L || p == durationMs) {
+                if (mergedPoints.isNotEmpty() && p == durationMs && p - mergedPoints.last() < 40L) {
+                    mergedPoints[mergedPoints.lastIndex] = durationMs
+                } else {
+                    mergedPoints += p
+                }
+            }
+        }
+        if (mergedPoints.size < 2) return this
+
+        var nextId = nextSegmentId
+        val rawSegments = mutableListOf<TimelineSegment>()
+        for (i in 0 until mergedPoints.lastIndex) {
+            val a = mergedPoints[i]
+            val b = mergedPoints[i + 1]
+            if (b <= a) continue
+            val mid = (a + b) / 2L
+            val matchedManual = existingCuts.firstOrNull { mid >= it.startMs && mid < it.endMs }
+            val matchedAuto = validAutoRanges.any { mid >= it.first && mid < it.last }
+            val isRemoved = matchedManual != null || matchedAuto
+            val origin = when {
+                matchedManual != null -> matchedManual.origin
+                matchedAuto -> CutOrigin.AI_SILENCE_GAP
+                else -> CutOrigin.MANUAL
+            }
+            rawSegments += TimelineSegment(
+                id = nextId++,
+                startMs = a,
+                endMs = b,
+                isRemoved = isRemoved,
+                origin = origin,
+            )
+        }
+
+        // Merge adjacent segments that share the exact same removed state and origin
+        val compacted = mutableListOf<TimelineSegment>()
+        for (seg in rawSegments) {
+            val prev = compacted.lastOrNull()
+            if (prev != null && prev.isRemoved == seg.isRemoved && prev.origin == seg.origin) {
+                compacted[compacted.lastIndex] = prev.copy(endMs = seg.endMs)
+            } else {
+                compacted += seg
+            }
+        }
+
+        val newKeptMs = compacted.filter { !it.isRemoved }.sumOf { it.durationMs }
+        if (newKeptMs < MIN_KEPT_DURATION_MS) return this
+
+        // No-op if nothing actually changed
+        if (newKeptMs == keptDurationMs && compacted.count { it.isRemoved } == removedSegments.size) {
+            return this
+        }
+
+        val firstKeptId = compacted.firstOrNull { !it.isRemoved }?.id ?: compacted.firstOrNull()?.id
+        return copy(
+            segments = compacted,
+            selectedSegmentId = firstKeptId,
+            undoStack = pushUndo(segments),
+            nextSegmentId = nextId,
+        )
+    }
+
+    /**
      * Merges adjacent kept segments into minimal continuous playback/export ranges so
      * Media3 Transformer avoids unnecessary seams at uncut split markers.
      */

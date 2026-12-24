@@ -22,11 +22,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeDown
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.FormatSize
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Speed
-import androidx.compose.material.icons.rounded.VolumeDown
 import androidx.compose.material.icons.rounded.WbIncandescent
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -66,6 +68,8 @@ fun QuickAdjustDrawer(
     settings: PrompterSettings,
     onFontSizeChange: (Float) -> Unit,
     onScrollSpeedChange: (Float) -> Unit,
+    onVoicePacingEnabledChange: (Boolean) -> Unit,
+    onVoicePacingSensitivityChange: (Float) -> Unit,
     onBackgroundOpacityChange: (Float) -> Unit,
     onRimLightEnabledChange: (Boolean) -> Unit,
     onRimLightToneChange: (RimLightTone) -> Unit,
@@ -111,6 +115,71 @@ fun QuickAdjustDrawer(
             onValueChange = onScrollSpeedChange,
             testTag = "slider_scroll_speed",
         )
+
+        // 2b. Voice-Activated Scrolling (Voice Pacing)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.weight(1f),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.RecordVoiceOver,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+                Column {
+                    Text(
+                        text = stringResource(R.string.adjust_voice_pacing),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = stringResource(R.string.adjust_voice_pacing_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Switch(
+                checked = settings.voicePacingEnabled,
+                onCheckedChange = onVoicePacingEnabledChange,
+                modifier = Modifier.testTag("switch_voice_pacing"),
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                    checkedTrackColor = MaterialTheme.colorScheme.primary,
+                ),
+            )
+        }
+
+        AnimatedVisibility(
+            visible = settings.voicePacingEnabled,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut(),
+        ) {
+            val sensitivityLabel = when {
+                settings.voicePacingSensitivity < 0.33f ->
+                    stringResource(R.string.adjust_voice_sensitivity_low)
+                settings.voicePacingSensitivity > 0.67f ->
+                    stringResource(R.string.adjust_voice_sensitivity_high)
+                else ->
+                    stringResource(R.string.adjust_voice_sensitivity_balanced)
+            }
+            StudioSliderRow(
+                icon = Icons.Rounded.GraphicEq,
+                label = stringResource(R.string.adjust_voice_sensitivity),
+                valueLabel = sensitivityLabel,
+                value = settings.voicePacingSensitivity,
+                valueRange = 0f..1f,
+                onValueChange = onVoicePacingSensitivityChange,
+                testTag = "slider_voice_pacing_sensitivity",
+            )
+        }
 
         // 3. Backdrop Darkness
         StudioSliderRow(
@@ -231,7 +300,7 @@ fun QuickAdjustDrawer(
                 modifier = Modifier.weight(1f),
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.VolumeDown,
+                    imageVector = Icons.AutoMirrored.Rounded.VolumeDown,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp),
